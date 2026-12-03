@@ -91,9 +91,26 @@ export class BattleUI {
     this.elEnemyType.textContent = typeLabel;
     this.elEnemyType.classList.toggle('boss', isBoss);
 
-    // Show Structural Restoration bar only for THE BROKEN ARCHITECT
-    if (enemy.bossMechanic === 'structural_restoration') {
-      this.elStructureBar?.classList.remove('hidden');
+    // Show 3-Phase Boss Restoration Bar for multi-phase chapter bosses
+    const phaseConfigs = {
+      structural_restoration: {
+        label: 'SANCTUM RESTORATION:',
+        nodes: ['1. <HEADER>', '2. CSS GRID', '3. SEMANTIC CORE'],
+      },
+      engine_restoration: {
+        label: 'KINGDOM ENGINE RESTORATION:',
+        nodes: ['1. PHP ENGINE', '2. FORM PIPELINE', '3. BOOTSTRAP GRID'],
+      },
+    };
+    const phaseCfg = phaseConfigs[enemy.bossMechanic];
+    if (phaseCfg && this.elStructureBar) {
+      const labelEl = this.elStructureBar.querySelector('.structure-label');
+      if (labelEl) labelEl.textContent = phaseCfg.label;
+      const nodeEls = this.elStructureBar.querySelectorAll('.structure-node');
+      nodeEls.forEach((el, idx) => {
+        if (phaseCfg.nodes[idx]) el.textContent = phaseCfg.nodes[idx];
+      });
+      this.elStructureBar.classList.remove('hidden');
       this._updateStructureNodes(0);
     } else {
       this.elStructureBar?.classList.add('hidden');

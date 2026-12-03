@@ -13,7 +13,7 @@ INSERT INTO public.chapters (chapter_number, title, description, programming_lan
 VALUES
     (0, 'Prologue: The Awakening', 'Discover ELARION_CORE.exe inside the Ancient Computer Room and awaken as the Code Seeker.', 'Core Mechanics', 'assets/maps/prologue-room.json', TRUE),
     (1, 'Chapter 1: The Structure of the World', 'Restore The Forgotten Forest by recovering the lost HTML structure and CSS styles from AETHER''s corruption.', 'HTML & CSS', 'assets/maps/chapter-1-forest.json', TRUE),
-    (2, 'Chapter 2: The Engine of Creation', 'Journey into The Dynamic Kingdom to rebuild server logic and responsive layouts with PHP and Bootstrap.', 'PHP & Bootstrap', 'assets/maps/chapter-2-kingdom.json', FALSE),
+    (2, 'Chapter 2: The Engine of Creation', 'Journey into The Dynamic Kingdom to rebuild server logic and responsive layouts with PHP and Bootstrap.', 'PHP & Bootstrap', 'assets/maps/chapter-2-kingdom.json', TRUE),
     (3, 'Chapter 3: The Kingdom of Objects', 'Enter The Ancient Architecture and master classes, inheritance, and polymorphism in PHP OOP.', 'PHP OOP', 'assets/maps/chapter-3-architecture.json', FALSE),
     (4, 'Chapter 4: The Laravel Empire', 'Navigate The Laravel Empire through MVC routes, controllers, Eloquent models, and middleware.', 'Laravel', 'assets/maps/chapter-4-laravel.json', FALSE),
     (5, 'Chapter 5: The Realm of JavaScript', 'Bring interactivity back to The Interactive Realm by conquering the DOM, events, promises, and async code.', 'JavaScript', 'assets/maps/chapter-5-js.json', FALSE),
@@ -26,9 +26,10 @@ ON CONFLICT (chapter_number) DO UPDATE SET
     map_asset = EXCLUDED.map_asset,
     is_active = EXCLUDED.is_active;
 
--- 2. ENEMY DEFINITIONS (Prologue & Chapter 1)
+-- 2. ENEMY DEFINITIONS (Prologue, Chapter 1 & Chapter 2)
 WITH ch0 AS (SELECT id FROM public.chapters WHERE chapter_number = 0),
-     ch1 AS (SELECT id FROM public.chapters WHERE chapter_number = 1)
+     ch1 AS (SELECT id FROM public.chapters WHERE chapter_number = 1),
+     ch2 AS (SELECT id FROM public.chapters WHERE chapter_number = 2)
 INSERT INTO public.enemy_definitions (chapter_id, name, description, hp, damage, sprite_path, enemy_type)
 VALUES
     ((SELECT id FROM ch0), 'Corrupted Fragment', 'A flickering spark of broken code guarding the portal out of ELARION_CORE.exe.', 40, 10, 'assets/enemies/missing-tag.png', 'tutorial'),
@@ -37,7 +38,13 @@ VALUES
     ((SELECT id FROM ch1), 'CSS Glitch', 'A shimmering prism of conflicting selectors and broken color hex values.', 80, 15, 'assets/enemies/css-glitch.png', 'normal'),
     ((SELECT id FROM ch1), 'Layout Phantom', 'A ghostly figure whose padding, margins, and floats warp nearby ground.', 90, 16, 'assets/enemies/layout-phantom.png', 'normal'),
     ((SELECT id FROM ch1), 'The Layout Destroyer', 'Mini-Boss of the Shattered Bridge. Crushes travelers beneath overflowing boxes and broken flex containers.', 180, 20, 'assets/bosses/layout-destroyer.png', 'mini_boss'),
-    ((SELECT id FROM ch1), 'THE BROKEN ARCHITECT', 'Final Boss of The Forgotten Forest. Once a guardian of structure, now twisted by AETHER into a monument of ruined markup.', 300, 22, 'assets/bosses/broken-architect.png', 'boss')
+    ((SELECT id FROM ch1), 'THE BROKEN ARCHITECT', 'Final Boss of The Forgotten Forest. Once a guardian of structure, now twisted by AETHER into a monument of ruined markup.', 300, 22, 'assets/bosses/broken-architect.png', 'boss'),
+    ((SELECT id FROM ch2), 'Variable Thief', 'A hooded phantom that strips $ signs and steals undeclared PHP variables.', 70, 14, 'assets/enemies/variable-thief.png', 'normal'),
+    ((SELECT id FROM ch2), 'Loop Creature', 'A spiraling construct trapped in a runaway while-loop with no exit condition.', 80, 15, 'assets/enemies/loop-creature.png', 'normal'),
+    ((SELECT id FROM ch2), 'Function Phantom', 'A spectral echo that swallows return values and scrambles Bootstrap cards.', 90, 16, 'assets/enemies/function-phantom.png', 'normal'),
+    ((SELECT id FROM ch2), 'Form Corruptor', 'A warped payload stalker hunting unsanitized $_POST forms and broken grid rows.', 100, 17, 'assets/enemies/form-corruptor.png', 'normal'),
+    ((SELECT id FROM ch2), 'The Infinite Loop', 'Mini-Boss of the Circuit Bridge. Traps travelers inside an endless execution cycle!', 200, 19, 'assets/bosses/infinite-loop.png', 'mini_boss'),
+    ((SELECT id FROM ch2), 'THE LOGIC DEVOURER', 'Final Boss of The Dynamic Kingdom. Restore all 3 Engine Pillars to defeat it!', 320, 21, 'assets/bosses/logic-devourer.png', 'boss')
 ON CONFLICT (chapter_id, name) DO UPDATE SET
     description = EXCLUDED.description,
     hp = EXCLUDED.hp,
@@ -45,10 +52,10 @@ ON CONFLICT (chapter_id, name) DO UPDATE SET
     sprite_path = EXCLUDED.sprite_path,
     enemy_type = EXCLUDED.enemy_type;
 
--- 3. QUESTIONS (Prologue + Chapter 1: HTML & CSS)
--- Clear existing Chapter 0 & 1 questions on re-seed to prevent duplicates
+-- 3. QUESTIONS (Prologue + Chapter 1: HTML & CSS + Chapter 2: PHP & Bootstrap)
+-- Clear existing Chapter 0, 1 & 2 questions on re-seed to prevent duplicates
 DELETE FROM public.questions
-WHERE chapter_id IN (SELECT id FROM public.chapters WHERE chapter_number IN (0, 1));
+WHERE chapter_id IN (SELECT id FROM public.chapters WHERE chapter_number IN (0, 1, 2));
 
 WITH ch0 AS (SELECT id FROM public.chapters WHERE chapter_number = 0)
 INSERT INTO public.questions (chapter_id, topic, question_type, difficulty, question_text, code_snippet, choices, correct_answer, explanation, points)
@@ -302,3 +309,235 @@ VALUES
      '["Line 5 uses !important on .core-btn, overriding the :hover rule unless :hover also avoids being beaten", ":hover cannot animate box-shadow", "Line 2 needs 4 shadow numbers", "Class selectors cannot have pseudo-classes"]'::jsonb,
      'Line 5 uses !important on .core-btn, overriding the :hover rule unless :hover also avoids being beaten',
      '!important overrides normal specificity order—even higher-specificity pseudo-classes like :hover—making it dangerous for interactive states.', 60);
+
+-- 4. CHAPTER 2 QUESTIONS (PHP & Bootstrap — 32 questions covering all 20 topics & 5 question types)
+WITH ch2 AS (SELECT id FROM public.chapters WHERE chapter_number = 2)
+INSERT INTO public.questions (chapter_id, topic, question_type, difficulty, question_text, code_snippet, choices, correct_answer, explanation, points)
+VALUES
+    -- EASY (10)
+    ((SELECT id FROM ch2), 'PHP Syntax', 'complete_code', 'easy',
+     'Complete the standard opening tag that starts a PHP script block:',
+     E'___\n  echo "Welcome to The Dynamic Kingdom!";\n?>',
+     '["<?php", "<php>", "<?script", "<%php"]'::jsonb,
+     '<?php',
+     'Every standard PHP code block begins with <?php and optionally closes with ?>.', 20),
+
+    ((SELECT id FROM ch2), 'Variables', 'multiple_choice', 'easy',
+     'Which symbol must precede every variable name in PHP?',
+     NULL,
+     '["$", "@", "#", "%"]'::jsonb,
+     '$',
+     'All PHP variables start with a dollar sign ($), such as $heroName = "Code Seeker";.', 20),
+
+    ((SELECT id FROM ch2), 'PHP Syntax', 'find_error', 'easy',
+     'Find the syntax error in this PHP snippet:',
+     E'<?php\n$realm = "Dynamic Kingdom"\necho $realm;\n?>',
+     '["Line 2 is missing a semicolon (;) at the end of the statement", "Strings in PHP cannot use double quotes", "echo must be written in uppercase ECHO()", "$realm cannot contain lowercase letters"]'::jsonb,
+     'Line 2 is missing a semicolon (;) at the end of the statement',
+     'Every PHP statement must end with a semicolon (;). Omitting it triggers a parse error.', 20),
+
+    ((SELECT id FROM ch2), 'Data Types', 'predict_output', 'easy',
+     'What PHP data type does var_dump($isRestored); report?',
+     E'<?php\n$isRestored = true;\nvar_dump($isRestored);\n?>',
+     '["bool(true)", "string(4) \"true\"", "int(1)", "array(1)"]'::jsonb,
+     'bool(true)',
+     'true and false (without quotes) are Boolean values, reported by var_dump() as bool(true).', 20),
+
+    ((SELECT id FROM ch2), 'Operators', 'complete_code', 'easy',
+     'Complete the PHP operator used to concatenate (join) two strings:',
+     E'<?php\n$title = "Code " ___ "Seeker";\necho $title;\n?>',
+     '[".", "+", "&", "::"]'::jsonb,
+     '.',
+     'PHP uses the dot (.) operator to concatenate strings, whereas + performs numeric addition.', 20),
+
+    ((SELECT id FROM ch2), 'Containers', 'multiple_choice', 'easy',
+     'In Bootstrap, which container class spans 100% of the viewport width at every screen size?',
+     NULL,
+     '[".container-fluid", ".container-full", ".container-100", ".container-wide"]'::jsonb,
+     '.container-fluid',
+     '.container-fluid always spans width: 100% across all breakpoints, while .container uses fixed responsive max-widths.', 20),
+
+    ((SELECT id FROM ch2), 'Buttons', 'complete_code', 'easy',
+     'Complete the Bootstrap classes to style a green success button:',
+     '<button class="___ btn-success">Restore Engine</button>',
+     '["btn", "button", "bs-btn", "control"]'::jsonb,
+     'btn',
+     'Bootstrap buttons require the base .btn class paired with a variant class like .btn-primary or .btn-success.', 20),
+
+    ((SELECT id FROM ch2), 'Cards', 'multiple_choice', 'easy',
+     'Which Bootstrap class wraps the padded main content inside a .card component?',
+     E'<div class="card">\n  <div class="___">\n    <h5 class="card-title">PHP Relic</h5>\n  </div>\n</div>',
+     '["card-body", "card-inner", "card-box", "card-main"]'::jsonb,
+     'card-body',
+     '.card-body provides clean internal padding for card titles, text, and action buttons.', 20),
+
+    ((SELECT id FROM ch2), 'Bootstrap Forms', 'true_false', 'easy',
+     'In Bootstrap, adding class="form-control" to an <input> gives it full-width responsive styling and focus borders.',
+     E'<label class="form-label">Seeker Name</label>\n<input type="text" class="form-control">',
+     '["True", "False"]'::jsonb,
+     'True',
+     '.form-control styles textual inputs and textareas with consistent padding, borders, and focus states.', 20),
+
+    ((SELECT id FROM ch2), 'Components', 'multiple_choice', 'easy',
+     'Which Bootstrap component displays a contextual status banner like a warning or success message?',
+     E'<div class="alert alert-warning" role="alert">\n  Loop energy rising!\n</div>',
+     '["Alert", "Breadcrumb", "Carousel", "Pagination"]'::jsonb,
+     'Alert',
+     'Bootstrap Alerts (.alert with variants like .alert-success or .alert-warning) show contextual feedback banners.', 20),
+
+    -- MEDIUM (10)
+    ((SELECT id FROM ch2), 'Conditions', 'predict_output', 'medium',
+     'What does this PHP conditional output?',
+     E'<?php\n$hp = 75;\nif ($hp >= 100) {\n  echo "Full";\n} elseif ($hp >= 50) {\n  echo "Steady";\n} else {\n  echo "Low";\n}\n?>',
+     '["Steady", "Full", "Low", "SteadyLow"]'::jsonb,
+     'Steady',
+     '$hp is 75, so the first condition fails ($hp >= 100 is false) and the elseif ($hp >= 50) executes.', 30),
+
+    ((SELECT id FROM ch2), 'Operators', 'predict_output', 'medium',
+     'What is the result of comparing "5" === 5 in PHP?',
+     E'<?php\nvar_dump("5" === 5);\n?>',
+     '["bool(false)", "bool(true)", "int(5)", "Syntax error"]'::jsonb,
+     'bool(false)',
+     'The identical operator (===) checks BOTH value and data type. String "5" is not identical to integer 5.', 30),
+
+    ((SELECT id FROM ch2), 'Loops', 'predict_output', 'medium',
+     'What does this PHP for loop output?',
+     E'<?php\nfor ($i = 1; $i <= 3; $i++) {\n  echo $i . "-";\n}\n?>',
+     '["1-2-3-", "0-1-2-", "1-2-", "1-2-3-4-"]'::jsonb,
+     '1-2-3-',
+     'The loop runs for $i = 1, 2, and 3, printing each number followed by a hyphen.', 30),
+
+    ((SELECT id FROM ch2), 'Arrays', 'complete_code', 'medium',
+     'Complete the loop keyword designed to iterate over every key/value in a PHP array:',
+     E'<?php\n$cores = ["HTML", "CSS", "PHP"];\n___ ($cores as $core) {\n  echo $core . " ";\n}\n?>',
+     '["foreach", "forin", "each", "loop"]'::jsonb,
+     'foreach',
+     'foreach ($array as $item) cleanly iterates over indexed and associative arrays in PHP.', 30),
+
+    ((SELECT id FROM ch2), 'Functions', 'predict_output', 'medium',
+     'What does this PHP function call print?',
+     E'<?php\nfunction boost($dmg, $bonus = 10) {\n  return $dmg + $bonus;\n}\necho boost(25);\n?>',
+     '["35", "25", "10", "Error: missing argument"]'::jsonb,
+     '35',
+     'Because $bonus has a default parameter value of 10, calling boost(25) returns 25 + 10 = 35.', 30),
+
+    ((SELECT id FROM ch2), 'GET and POST', 'multiple_choice', 'medium',
+     'Which HTTP method and PHP superglobal should be used when submitting sensitive form data like a password?',
+     NULL,
+     '["POST method with $_POST", "GET method with $_GET", "URL method with $_QUERY", "ECHO method with $_FORM"]'::jsonb,
+     'POST method with $_POST',
+     'POST sends form data in the HTTP request body rather than exposing it in the URL query string like GET.', 30),
+
+    ((SELECT id FROM ch2), 'Grid System', 'multiple_choice', 'medium',
+     'How many total columns make up one horizontal .row in the Bootstrap grid system?',
+     E'<div class="row">\n  <div class="col-md-4">A</div>\n  <div class="col-md-4">B</div>\n  <div class="col-md-4">C</div>\n</div>',
+     '["12 columns", "10 columns", "16 columns", "8 columns"]'::jsonb,
+     '12 columns',
+     'Bootstrap uses a 12-column flexbox grid, so three col-md-4 columns divide a row into 3 equal thirds (4+4+4=12).', 30),
+
+    ((SELECT id FROM ch2), 'Responsive Design', 'predict_output', 'medium',
+     'How does <div class="col-12 col-lg-6"> behave across screen sizes in Bootstrap?',
+     E'<div class="row">\n  <div class="col-12 col-lg-6">Panel A</div>\n  <div class="col-12 col-lg-6">Panel B</div>\n</div>',
+     '["Full width (stacked) on smaller screens, and half width (2 columns) on large screens (>= 992px)", "Always 6 columns wide on phones and 12 on desktops", "Hidden on mobile devices", "Creates 18 columns on a single row"]'::jsonb,
+     'Full width (stacked) on smaller screens, and half width (2 columns) on large screens (>= 992px)',
+     'Bootstrap is mobile-first: col-12 stacks full-width by default, and col-lg-6 switches to 6/12 (50%) at the lg breakpoint.', 30),
+
+    ((SELECT id FROM ch2), 'Navbar', 'complete_code', 'medium',
+     'Complete the Bootstrap navbar class so links expand horizontally on large screens and collapse on smaller ones:',
+     E'<nav class="navbar ___-lg navbar-dark bg-dark">\n  <a class="navbar-brand" href="#">Kingdom</a>\n</nav>',
+     '["navbar-expand", "navbar-open", "navbar-flex", "navbar-show"]'::jsonb,
+     'navbar-expand',
+     '.navbar-expand-{sm|md|lg|xl} controls the responsive breakpoint where the navbar switches from collapsed to expanded.', 30),
+
+    ((SELECT id FROM ch2), 'Modals', 'complete_code', 'medium',
+     'Complete the Bootstrap 5 button attribute that opens a modal dialog with id="questModal":',
+     E'<button class="btn btn-primary"\n  ___="modal"\n  data-bs-target="#questModal">\n  Open Quest\n</button>',
+     '["data-bs-toggle", "data-open", "bs-modal", "href-modal"]'::jsonb,
+     'data-bs-toggle',
+     'Bootstrap 5 prefixes JavaScript data attributes with data-bs-, using data-bs-toggle="modal" and data-bs-target="#id".', 30),
+
+    -- HARD (6)
+    ((SELECT id FROM ch2), 'Loops', 'find_error', 'hard',
+     'Why does this PHP while loop turn into an Infinite Loop?',
+     E'<?php\n$count = 1;\nwhile ($count <= 5) {\n  echo $count;\n}\n?>',
+     '["$count is never incremented inside the loop, so $count <= 5 stays true forever", "while loops cannot compare integers with <=", "echo stops the loop after one run", "$count must start at 0 in PHP"]'::jsonb,
+     '$count is never incremented inside the loop, so $count <= 5 stays true forever',
+     'Without updating the loop condition (e.g., $count++), $count remains 1 forever and causes an infinite loop.', 50),
+
+    ((SELECT id FROM ch2), 'Arrays', 'predict_output', 'hard',
+     'What does this PHP associative array snippet print?',
+     E'<?php\n$hero = ["name" => "Seeker", "lv" => 4];\n$hero["lv"] += 2;\necho $hero["name"] . ":" . $hero["lv"];\n?>',
+     '["Seeker:6", "Seeker:42", "name:6", "Array:6"]'::jsonb,
+     'Seeker:6',
+     '$hero["lv"] starts at 4, += 2 updates it to 6, and string concatenation prints Seeker:6.', 50),
+
+    ((SELECT id FROM ch2), 'Form Handling', 'complete_code', 'hard',
+     'Complete the PHP function that safely escapes HTML characters from user input to prevent XSS attacks:',
+     E'<?php\n$name = $_POST["username"] ?? "";\necho ___($name, ENT_QUOTES, "UTF-8");\n?>',
+     '["htmlspecialchars", "strip_sql", "encode_post", "safe_echo"]'::jsonb,
+     'htmlspecialchars',
+     'htmlspecialchars() converts characters like <, >, and quotes into safe HTML entities, preventing Cross-Site Scripting (XSS).', 50),
+
+    ((SELECT id FROM ch2), 'PHP and MySQL Connection', 'complete_code', 'hard',
+     'Complete the PHP PDO method used to safely bind user values and prevent SQL injection:',
+     E'<?php\n$stmt = $pdo->___("SELECT * FROM seekers WHERE email = ?");\n$stmt->execute([$email]);\n?>',
+     '["prepare", "rawQuery", "concat", "inject"]'::jsonb,
+     'prepare',
+     'Prepared statements ($pdo->prepare() + execute()) separate SQL logic from user parameters, stopping SQL injection.', 50),
+
+    ((SELECT id FROM ch2), 'Grid System', 'find_error', 'hard',
+     'Why do these two Bootstrap columns fail to align properly inside the grid?',
+     E'<div class="container">\n  <div class="col-md-6">Left</div>\n  <div class="col-md-6">Right</div>\n</div>',
+     '["The columns are missing a parent <div class=\"row\"> wrapper inside .container", "col-md-6 columns cannot add up to 12", "Bootstrap columns must be <span> tags", ".container cannot hold more than one child"]'::jsonb,
+     'The columns are missing a parent <div class="row"> wrapper inside .container',
+     'In Bootstrap, .col-* elements must be direct children of a .row so negative gutters and flexbox wrapping work properly.', 50),
+
+    ((SELECT id FROM ch2), 'Form Handling', 'find_error', 'hard',
+     'Why is $_POST["hero_email"] always empty when this HTML form is submitted?',
+     E'<form action="save.php" method="POST">\n  <input type="email" id="hero_email" class="form-control">\n  <button class="btn btn-primary">Save</button>\n</form>',
+     '["The <input> has an id attribute but is missing name=\"hero_email\"", "method=\"POST\" must be lowercase", "type=\"email\" cannot be read by PHP", "Bootstrap .form-control disables form submission"]'::jsonb,
+     'The <input> has an id attribute but is missing name="hero_email"',
+     'Browsers only send form fields that have a name attribute; PHP reads keys from $_POST using the input name, not id.', 50),
+
+    -- BOSS CHALLENGES (6)
+    ((SELECT id FROM ch2), 'Loops', 'find_error', 'boss',
+     'BREAK THE INFINITE LOOP: Why does this for loop run forever instead of counting down to 1?',
+     E'<?php\nfor ($i = 5; $i >= 1; $i++) {\n  echo "Tick $i\\n";\n}\n?>',
+     '["The update expression uses $i++ (increment) instead of $i-- (decrement), so $i >= 1 stays true", "for loops cannot count downward in PHP", "Double quotes cannot interpolate $i", "$i must be initialized to 0"]'::jsonb,
+     'The update expression uses $i++ (increment) instead of $i-- (decrement), so $i >= 1 stays true',
+     'Starting at 5 and incrementing ($i++) keeps $i >= 1 forever; counting down requires $i--.', 60),
+
+    ((SELECT id FROM ch2), 'GET and POST', 'predict_output', 'boss',
+     'ENGINE RESTORATION: What value is assigned to $page if the user visits kingdom.php with NO query string?',
+     E'<?php\n$page = $_GET["page"] ?? 1;\necho $page;\n?>',
+     '["1", "null", "Undefined index fatal crash", "0"]'::jsonb,
+     '1',
+     'The null coalescing operator (??) safely returns the fallback value (1) when $_GET["page"] is not set or is null.', 60),
+
+    ((SELECT id FROM ch2), 'PHP and MySQL Connection', 'find_error', 'boss',
+     'ENGINE RESTORATION: Why is this PHP + MySQL login query critically vulnerable?',
+     E'<?php\n$user = $_POST["user"];\n$sql = "SELECT * FROM users WHERE username = ''$user''";\n$result = mysqli_query($conn, $sql);\n?>',
+     '["Directly interpolating $_POST into SQL allows SQL Injection; use prepared statements with bind_param()", "mysqli_query() cannot execute SELECT statements", "$_POST values cannot be stored in $user", "Table names must be capitalized"]'::jsonb,
+     'Directly interpolating $_POST into SQL allows SQL Injection; use prepared statements with bind_param()',
+     'Concatenating raw $_POST input into SQL lets attackers inject SQL logic (like '' OR 1=1 --). Always use prepared statements.', 60),
+
+    ((SELECT id FROM ch2), 'Functions', 'predict_output', 'boss',
+     'LOGIC COUNTER: What does this PHP snippet output?',
+     E'<?php\n$items = [10, 20, 30];\n$total = 0;\nforeach ($items as $v) {\n  if ($v === 20) continue;\n  $total += $v;\n}\necho $total;\n?>',
+     '["40", "60", "10", "30"]'::jsonb,
+     '40',
+     'continue skips only the current iteration ($v === 20), so $total sums 10 + 30 = 40.', 55),
+
+    ((SELECT id FROM ch2), 'Responsive Design', 'predict_output', 'boss',
+     'GRID RESTORATION: On a medium tablet (md), how many cards appear per row with this Bootstrap 5 class?',
+     E'<div class="row row-cols-1 row-cols-md-3 g-4">\n  <div class="col"><div class="card">1</div></div>\n  <div class="col"><div class="card">2</div></div>\n  <div class="col"><div class="card">3</div></div>\n</div>',
+     '["3 cards per row on medium screens and up, with responsive gap spacing (g-4)", "1 card per row on all screen sizes", "4 cards per row because of g-4", "12 cards per row"]'::jsonb,
+     '3 cards per row on medium screens and up, with responsive gap spacing (g-4)',
+     'row-cols-1 stacks 1 column on phones, row-cols-md-3 switches to 3 equal columns at md (>= 768px), and g-4 sets grid gutters.', 60),
+
+    ((SELECT id FROM ch2), 'Components', 'find_error', 'boss',
+     'SEAL THE LOGIC DEVOURER: Why does this Bootstrap 5 navbar toggle button fail to open the mobile menu?',
+     E'<button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#mainNav"></button>\n<div class="collapse navbar-collapse" id="topMenu">...</div>',
+     '["data-bs-target=\"#mainNav\" does not match the collapsible menu id=\"topMenu\"", "navbar-toggler must use data-bs-toggle=\"modal\"", "navbar-collapse cannot be placed on a <div>", "Bootstrap navbars do not support mobile toggling"]'::jsonb,
+     'data-bs-target="#mainNav" does not match the collapsible menu id="topMenu"',
+     'The toggler''s data-bs-target selector (#mainNav) must exactly match the id attribute of the .navbar-collapse element.', 60);

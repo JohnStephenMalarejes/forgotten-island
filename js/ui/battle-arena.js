@@ -511,6 +511,16 @@ export class BattleArena {
     if (this.chapterNumber === 0) {
       sky.addColorStop(0, '#050c17');
       sky.addColorStop(1, '#0e2438');
+    } else if (this.chapterNumber === 2) {
+      if (isBoss) {
+        sky.addColorStop(0, '#1a0c2e');
+        sky.addColorStop(0.55, '#3b184f');
+        sky.addColorStop(1, '#6b2945');
+      } else {
+        sky.addColorStop(0, '#13203b');
+        sky.addColorStop(0.55, '#2b3e63');
+        sky.addColorStop(1, '#6b5563');
+      }
     } else if (isBoss) {
       sky.addColorStop(0, '#160717');
       sky.addColorStop(0.55, '#2b0d24');
@@ -523,11 +533,15 @@ export class BattleArena {
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, w, horizonY);
 
-    // Moon / Arcane Halo in background sky
+    // Moon / Valley Sunset Sun Halo in background sky
     const moonX = isBoss ? w * 0.5 : w * 0.52;
     const moonY = 52;
-    const halo = ctx.createRadialGradient(moonX, moonY, 8, moonX, moonY, isBoss ? 110 : 75);
-    if (isBoss) {
+    const halo = ctx.createRadialGradient(moonX, moonY, 8, moonX, moonY, isBoss ? 115 : 85);
+    if (this.chapterNumber === 2) {
+      halo.addColorStop(0, isBoss ? 'rgba(244, 114, 182, 0.5)' : 'rgba(253, 224, 71, 0.45)');
+      halo.addColorStop(0.5, isBoss ? 'rgba(167, 139, 250, 0.22)' : 'rgba(251, 146, 60, 0.2)');
+      halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    } else if (isBoss) {
       halo.addColorStop(0, 'rgba(244, 63, 94, 0.45)');
       halo.addColorStop(0.5, 'rgba(168, 85, 247, 0.16)');
       halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
@@ -543,13 +557,20 @@ export class BattleArena {
     ctx.fillRect(0, 0, w, horizonY);
 
     if (this.chapterNumber !== 0) {
-      ctx.fillStyle = isBoss ? '#fda4af' : '#d1fae5';
+      ctx.fillStyle =
+        this.chapterNumber === 2
+          ? isBoss
+            ? '#f5d0fe'
+            : '#fef08a'
+          : isBoss
+          ? '#fda4af'
+          : '#d1fae5';
       ctx.beginPath();
-      ctx.arc(moonX, moonY, isBoss ? 22 : 16, 0, Math.PI * 2);
+      ctx.arc(moonX, moonY, isBoss ? 22 : 18, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Horizon silhouettes (Ancient pines & ruin pillars OR server racks)
+    // Horizon silhouettes (Server racks / Valley Canyon Cliffs & Peaks / Ancient pines)
     if (this.chapterNumber === 0) {
       ctx.fillStyle = '#091826';
       for (let x = 20; x < w; x += 72) {
@@ -559,6 +580,56 @@ export class BattleArena {
         ctx.fillRect(x + 18, 56, 6, 4);
         ctx.fillStyle = '#091826';
       }
+    } else if (this.chapterNumber === 2) {
+      // Distant misty valley mountain ridge
+      ctx.fillStyle = isBoss ? '#2c1745' : '#2c3d59';
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY);
+      ctx.lineTo(110, 66);
+      ctx.lineTo(240, 108);
+      ctx.lineTo(390, 56);
+      ctx.lineTo(540, 102);
+      ctx.lineTo(700, 62);
+      ctx.lineTo(w, 106);
+      ctx.lineTo(w, horizonY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Foreground terraced canyon cliff walls framing the valley pass
+      ctx.fillStyle = isBoss ? '#3b1e3d' : '#4f372d';
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY);
+      ctx.lineTo(0, 52);
+      ctx.lineTo(145, 74);
+      ctx.lineTo(255, horizonY);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(w, horizonY);
+      ctx.lineTo(w, 48);
+      ctx.lineTo(w - 155, 72);
+      ctx.lineTo(w - 265, horizonY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Valley river glint winding in the middle distance
+      ctx.fillStyle = isBoss ? 'rgba(192, 132, 252, 0.32)' : 'rgba(56, 189, 248, 0.38)';
+      ctx.beginPath();
+      ctx.moveTo(w * 0.44, horizonY);
+      ctx.lineTo(w * 0.48, horizonY - 24);
+      ctx.lineTo(w * 0.54, horizonY - 24);
+      ctx.lineTo(w * 0.6, horizonY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Ancient cliffside ruin pillars with glowing PHP/Bootstrap runes
+      ctx.fillStyle = isBoss ? '#3c214f' : '#4a3d5c';
+      ctx.fillRect(62, horizonY - 76, 22, 76);
+      ctx.fillRect(w - 88, horizonY - 82, 22, 82);
+      ctx.fillStyle = isBoss ? '#e879f9' : '#38bdf8';
+      ctx.fillRect(70, horizonY - 56, 6, 16);
+      ctx.fillRect(w - 80, horizonY - 60, 6, 16);
     } else {
       ctx.fillStyle = isBoss ? '#1f0b1c' : '#0b211c';
       for (let x = -20; x < w + 40; x += 52) {
@@ -583,6 +654,15 @@ export class BattleArena {
     if (this.chapterNumber === 0) {
       floor.addColorStop(0, '#0c2030');
       floor.addColorStop(1, '#07131d');
+    } else if (this.chapterNumber === 2) {
+      if (isBoss) {
+        floor.addColorStop(0, '#362647');
+        floor.addColorStop(1, '#1c1229');
+      } else {
+        floor.addColorStop(0, '#3b5742');
+        floor.addColorStop(0.45, '#4c4338');
+        floor.addColorStop(1, '#2b241f');
+      }
     } else if (isBoss) {
       floor.addColorStop(0, '#241122');
       floor.addColorStop(1, '#120812');
@@ -595,9 +675,14 @@ export class BattleArena {
     ctx.fillRect(0, horizonY, w, h - horizonY);
 
     // Subtle perspective grid lines
-    ctx.strokeStyle = isBoss
-      ? 'rgba(244, 63, 94, 0.14)'
-      : 'rgba(56, 189, 248, 0.12)';
+    ctx.strokeStyle =
+      this.chapterNumber === 2
+        ? isBoss
+          ? 'rgba(232, 121, 249, 0.2)'
+          : 'rgba(167, 139, 250, 0.16)'
+        : isBoss
+        ? 'rgba(244, 63, 94, 0.14)'
+        : 'rgba(56, 189, 248, 0.12)';
     ctx.lineWidth = 1;
     for (let i = 1; i <= 4; i++) {
       const y = horizonY + (i * i) * 5;

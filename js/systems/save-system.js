@@ -210,6 +210,8 @@ export class SaveSystem {
         battleTimer: false,
         sfxMuted: false,
         sfxVolume: 0.8,
+        bgmMuted: false,
+        bgmVolume: 0.45,
         showPlaceholderTags: true,
         ...(raw ? JSON.parse(raw) : {}),
       };
@@ -218,6 +220,8 @@ export class SaveSystem {
         battleTimer: false,
         sfxMuted: false,
         sfxVolume: 0.8,
+        bgmMuted: false,
+        bgmVolume: 0.45,
         showPlaceholderTags: true,
       };
     }

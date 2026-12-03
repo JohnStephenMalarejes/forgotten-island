@@ -38,7 +38,10 @@ export function normalizeCodeSnippet(raw) {
       trimmed.includes('{') &&
       trimmed.includes('}') &&
       !trimmed.startsWith('<') &&
-      !trimmed.startsWith('/*');
+      !trimmed.startsWith('/*') &&
+      !trimmed.startsWith('//') &&
+      !trimmed.includes('$') &&
+      !/^(if|else|elseif|for|foreach|while|function)\b/.test(trimmed);
 
     if (isSingleLineCss) {
       const openIdx = trimmed.indexOf('{');
@@ -74,21 +77,24 @@ export function normalizeCodeSnippet(raw) {
 function highlightLine(rawLine) {
   const escaped = escapeHtml(rawLine);
 
-  // Full-line comments
-  if (/^\s*(\/\*|&lt;!--)/.test(escaped)) {
+  // Full-line comments (CSS, HTML, PHP)
+  if (/^\s*(\/\*|\/\/|&lt;!--)/.test(escaped)) {
     return `<span class="tok-comment">${escaped}</span>`;
   }
 
-  // Single-pass tokenizer matching comments, blanks, strings, HTML tags, CSS properties, or hex colors
+  // Single-pass tokenizer matching comments, blanks, PHP tags/vars/keywords, strings, HTML tags, CSS props, or hex colors
   const tokenRegex =
-    /(\/\*[\s\S]*?\*\/|&lt;!--[\s\S]*?--&gt;)|(___)|("[^"]*")|(&lt;\/?[a-zA-Z0-9!-]+|\/?&gt;)|(#[0-9a-fA-F]{3,6}\b)|(\b[a-z-]+(?=\s*:))/g;
+    /(\/\*[\s\S]*?\*\/|\/\/.*$|&lt;!--[\s\S]*?--&gt;)|(___)|(&lt;\?php|\?&gt;)|("[^"]*"|'[^']*')|(\$[a-zA-Z_][a-zA-Z0-9_]*)|\b(echo|function|return|foreach|elseif|else|if|while|for|continue|break|as|true|false|null)\b|(&lt;\/?[a-zA-Z0-9!-]+|\/?&gt;)|(#[0-9a-fA-F]{3,6}\b)|(\b[a-z-]+(?=\s*:))/g;
 
   return escaped.replace(
     tokenRegex,
-    (match, comment, blank, str, tag, hex, cssProp) => {
+    (match, comment, blank, phpTag, str, phpVar, phpKw, tag, hex, cssProp) => {
       if (comment) return `<span class="tok-comment">${comment}</span>`;
       if (blank) return `<span class="tok-blank">${blank}</span>`;
+      if (phpTag) return `<span class="tok-tag">${phpTag}</span>`;
       if (str) return `<span class="tok-string">${str}</span>`;
+      if (phpVar) return `<span class="tok-value">${phpVar}</span>`;
+      if (phpKw) return `<span class="tok-prop">${phpKw}</span>`;
       if (tag) return `<span class="tok-tag">${tag}</span>`;
       if (hex) return `<span class="tok-value">${hex}</span>`;
       if (cssProp) return `<span class="tok-prop">${cssProp}</span>`;

@@ -22,57 +22,88 @@
     <div id="notification-stack" class="notification-stack" aria-live="polite"></div>
 
     <!-- =================================================================== -->
-    <!-- MAIN MENU OVERLAY                                                   -->
+    <!-- MAIN MENU OVERLAY (SCENIC WORLD + CARVED CREST + WOODEN SIGNPOST)   -->
     <!-- =================================================================== -->
-    <section id="main-menu-screen" class="screen-overlay active" aria-label="Main Menu">
-      <div class="menu-backdrop-grid"></div>
-      <div class="menu-container pixel-panel">
-        <div class="menu-top-bar">
-          <div id="auth-status-pill" class="status-pill">
+    <section id="main-menu-screen" class="screen-overlay menu-scenic-overlay active" aria-label="Main Menu">
+      <!-- Top Utility Bar: Seeker Profile + Auth Actions -->
+      <div class="menu-scenic-topbar">
+        <div class="menu-seeker-cluster">
+          <div id="auth-status-pill" class="status-pill glass-pill">
             <span class="status-dot"></span>
             <span id="auth-status-text">Checking Seeker Link...</span>
           </div>
-          <div class="auth-actions">
-            <a id="btn-goto-login" href="login.html" class="pixel-btn pixel-btn-sm">Login</a>
-            <a id="btn-goto-register" href="register.html" class="pixel-btn pixel-btn-sm pixel-btn-accent">Register</a>
-            <button id="btn-logout" type="button" class="pixel-btn pixel-btn-sm pixel-btn-danger hidden">Logout</button>
+          <div id="menu-profile-summary" class="profile-summary glass-pill">
+            <span><strong id="menu-player-name">Code Seeker</strong></span>
+            <span class="pill-sep">&bull;</span>
+            <span>LV <strong id="menu-player-level">1</strong></span>
+            <span class="pill-sep">&bull;</span>
+            <span>CORES <strong id="menu-player-cores">0</strong></span>
+            <span class="pill-sep">&bull;</span>
+            <span>SCORE <strong id="menu-player-score">0</strong></span>
           </div>
         </div>
 
-        <header class="game-logo-block">
-          <p class="logo-eyebrow">ELARION_CORE.EXE // DIGITAL KINGDOM CHRONICLES</p>
-          <h1 class="game-title">THE FORGOTTEN FOREST</h1>
-          <p class="game-subtitle">Restore the lost source code. Conquer AETHER's corruption.</p>
-        </header>
+        <div class="auth-actions">
+          <a id="btn-goto-login" href="login.html" class="pixel-btn pixel-btn-sm menu-glass-btn">Login</a>
+          <a id="btn-goto-register" href="register.html" class="pixel-btn pixel-btn-sm pixel-btn-accent menu-glass-btn">Register</a>
+          <button id="btn-logout" type="button" class="pixel-btn pixel-btn-sm pixel-btn-danger menu-glass-btn hidden">Logout</button>
+        </div>
+      </div>
 
-        <div id="mode-notice-banner" class="notice-banner hidden"></div>
+      <!-- Center-Top Sprite Stone Title Crest -->
+      <header class="menu-title-crest">
+        <div class="crest-stone-plaque">
+          <p class="logo-eyebrow">ELARION_CORE.EXE // DIGITAL KINGDOM</p>
+          <h1 class="game-title">
+            <span class="title-top">THE FORGOTTEN</span>
+            <span class="title-bottom">FOREST</span>
+          </h1>
+          <p class="game-subtitle">Restore the lost source code &bull; Defeat AETHER</p>
+        </div>
+      </header>
 
-        <nav class="menu-nav" aria-label="Primary Game Actions">
-          <button id="btn-new-game" type="button" class="pixel-btn pixel-btn-primary">
-            <span class="btn-cursor">&gt;</span> NEW GAME
-          </button>
-          <button id="btn-continue-game" type="button" class="pixel-btn" disabled>
-            <span class="btn-cursor">&gt;</span> CONTINUE
-          </button>
-          <button id="btn-chapter-select" type="button" class="pixel-btn">
-            <span class="btn-cursor">&gt;</span> CHAPTER SELECTION
-          </button>
-          <button id="btn-settings" type="button" class="pixel-btn">
-            <span class="btn-cursor">&gt;</span> SETTINGS
-          </button>
-          <button id="btn-credits" type="button" class="pixel-btn">
-            <span class="btn-cursor">&gt;</span> CREDITS
-          </button>
-        </nav>
+      <!-- Right-Side Carved Wooden Signpost Navigation -->
+      <nav class="menu-signpost-stage" aria-label="Primary Game Actions">
+        <div class="wood-signpost">
+          <div class="signpost-pole" aria-hidden="true"></div>
 
-        <footer class="menu-footer">
-          <div id="menu-profile-summary" class="profile-summary">
-            <span>SEEKER: <strong id="menu-player-name">Code Seeker</strong></span>
-            <span>LVL: <strong id="menu-player-level">1</strong></span>
-            <span>CORES: <strong id="menu-player-cores">0</strong></span>
-            <span>SCORE: <strong id="menu-player-score">0</strong></span>
-          </div>
-        </footer>
+          <button id="btn-new-game" type="button" class="sign-plank sign-plank-1 sign-plank-primary">
+            <span class="sign-plank-inner">
+              <span class="sign-icon" aria-hidden="true">&#9654;</span>
+              <span class="sign-label">NEW GAME</span>
+            </span>
+          </button>
+
+          <button id="btn-continue-game" type="button" class="sign-plank sign-plank-2" disabled>
+            <span class="sign-plank-inner">
+              <span class="sign-icon" aria-hidden="true">&#8635;</span>
+              <span class="sign-label">CONTINUE</span>
+            </span>
+          </button>
+
+          <button id="btn-chapter-select" type="button" class="sign-plank sign-plank-3">
+            <span class="sign-plank-inner">
+              <span class="sign-icon" aria-hidden="true">&#9733;</span>
+              <span class="sign-label">CHAPTERS</span>
+            </span>
+          </button>
+
+          <button id="btn-settings" type="button" class="sign-plank sign-plank-4">
+            <span class="sign-plank-inner">
+              <span class="sign-icon" aria-hidden="true">&#9881;</span>
+              <span class="sign-label">SETTINGS</span>
+            </span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Bottom Bar: Floating Credits Button (Bottom-Left) + Compact Mode Notice -->
+      <div class="menu-scenic-bottombar">
+        <button id="btn-credits" type="button" class="credits-float-btn">
+          <span class="credits-dot" aria-hidden="true"></span>
+          CREDITS
+        </button>
+        <div id="mode-notice-banner" class="notice-banner notice-scenic hidden"></div>
       </div>
     </section>
 
@@ -125,6 +156,22 @@
               <p class="setting-desc">Adjust master volume for downloaded RPG sound effects.</p>
             </div>
             <input id="setting-sfx-volume" type="range" min="0" max="100" value="80">
+          </label>
+
+          <label class="setting-row">
+            <div>
+              <strong>Mute Background Music</strong>
+              <p class="setting-desc">Silence looping RPG menu, region, and boss battle themes.</p>
+            </div>
+            <input id="setting-bgm-muted" type="checkbox">
+          </label>
+
+          <label class="setting-row">
+            <div>
+              <strong>Music Volume (<span id="setting-bgm-volume-label">45%</span>)</strong>
+              <p class="setting-desc">Adjust volume for background music themes.</p>
+            </div>
+            <input id="setting-bgm-volume" type="range" min="0" max="100" value="45">
           </label>
 
           <label class="setting-row">

@@ -104,7 +104,10 @@ export class ProgressionSystem {
       this.state.unlockedChapters.push(nextChapter);
     }
 
-    this.state.currentChapter = Math.max(this.state.currentChapter, nextChapter <= 1 ? nextChapter : chapterNumber);
+    this.state.currentChapter = Math.max(
+      this.state.currentChapter,
+      nextChapter <= 2 ? nextChapter : chapterNumber
+    );
 
     return {
       score,

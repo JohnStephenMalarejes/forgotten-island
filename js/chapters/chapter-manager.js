@@ -136,10 +136,12 @@ export class ChapterManager {
 
     const { map, objects, enemies } = this.runtime;
     const ts = map.tileSize;
-    const isPrologue = this.activeDefinition.chapterNumber === 0;
+    const chapterNum = this.activeDefinition.chapterNumber;
+    const isPrologue = chapterNum === 0;
+    const isKingdom = chapterNum === 2;
 
     // Clear viewport
-    ctx.fillStyle = isPrologue ? '#060c14' : '#081412';
+    ctx.fillStyle = isPrologue ? '#060c14' : isKingdom ? '#0d0a1a' : '#081412';
     ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
 
     camera.applyTransform(ctx);
@@ -152,10 +154,13 @@ export class ChapterManager {
     const startRow = Math.max(0, Math.floor(camera.y / ts) - 1);
     const endRow = Math.min(map.rows - 1, Math.ceil((camera.y + viewH) / ts) + 1);
 
-    const forestTileset = !isPrologue ? spriteSystem.getImage('tileset_forest') : null;
-    const srcTileSize = ASSETS_CONFIG.tileset_forest?.tileSize || 64;
+    const forestTileset = chapterNum === 1 ? spriteSystem.getImage('tileset_forest') : null;
+    const valleyTileset = chapterNum === 2 ? spriteSystem.getImage('tileset_valley') : null;
+    const activeTileset = forestTileset || valleyTileset;
+    const srcTileSize =
+      (valleyTileset ? ASSETS_CONFIG.tileset_valley?.tileSize : ASSETS_CONFIG.tileset_forest?.tileSize) || 64;
 
-    if (forestTileset) {
+    if (activeTileset) {
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
     }
@@ -167,6 +172,21 @@ export class ChapterManager {
         const y = r * ts;
         if (isPrologue) {
           this._drawPrologueTile(ctx, tileId, x, y, ts, elapsedTime);
+        } else if (valleyTileset && tileId >= 0 && tileId <= 8) {
+          ctx.drawImage(valleyTileset, tileId * srcTileSize, 0, srcTileSize, srcTileSize, x, y, ts, ts);
+          // Subtle animated shimmer on valley river water (3) and arcane canyon barrier (7)
+          if (tileId === 3) {
+            const waveShift = Math.floor(Math.sin(elapsedTime * 3.2 + r * 0.9) * 3);
+            ctx.fillStyle = 'rgba(186, 230, 253, 0.28)';
+            ctx.fillRect(x + 6 + waveShift, y + 10, 10, 2);
+            ctx.fillRect(x + 12 - waveShift, y + 22, 8, 2);
+          } else if (tileId === 7) {
+            const pulse = 0.18 + 0.24 * Math.sin(elapsedTime * 7.5 + r);
+            ctx.fillStyle = `rgba(245, 208, 254, ${pulse})`;
+            ctx.fillRect(x + 11, y, 10, ts);
+          }
+        } else if (isKingdom) {
+          this._drawKingdomTile(ctx, tileId, x, y, ts, r, c, elapsedTime);
         } else if (forestTileset && tileId >= 0 && tileId <= 8) {
           ctx.drawImage(forestTileset, tileId * srcTileSize, 0, srcTileSize, srcTileSize, x, y, ts, ts);
           // Add subtle animated shimmer on water (3) and energy barrier (7)
@@ -201,9 +221,11 @@ export class ChapterManager {
     renderables.sort((a, b) => a.y - b.y);
     renderables.forEach((item) => item.draw());
 
-    // Subtle floating code fireflies in Chapter 1
-    if (!isPrologue) {
+    // Subtle ambient chapter particles
+    if (chapterNum === 1) {
       this._drawForestFireflies(ctx, map, elapsedTime);
+    } else if (chapterNum === 2) {
+      this._drawKingdomMotes(ctx, map, elapsedTime);
     }
 
     camera.restore(ctx);
@@ -547,6 +569,132 @@ export class ChapterManager {
         ctx.restore();
       }
     }
+  }
+
+  _drawKingdomTile(ctx, id, x, y, ts, r, c, t) {
+    const hash = (r * 29 + c * 19) % 7;
+
+    switch (id) {
+      case 0: // Sunlit valley meadow grass
+        ctx.fillStyle = hash % 2 === 0 ? '#2b4f3a' : '#315941';
+        ctx.fillRect(x, y, ts, ts);
+        if (hash === 1 || hash === 4) {
+          ctx.fillStyle = '#3f7351';
+          ctx.fillRect(x + 6, y + 8, 4, 4);
+          ctx.fillRect(x + 20, y + 20, 4, 4);
+        }
+        if (hash === 5) {
+          ctx.fillStyle = '#fde68a';
+          ctx.fillRect(x + 14, y + 13, 3, 3);
+        }
+        break;
+
+      case 1: // Steep ochre-brown canyon cliff wall (solid)
+        ctx.fillStyle = '#3d281f';
+        ctx.fillRect(x, y, ts, ts);
+        ctx.fillStyle = '#6b4735';
+        ctx.fillRect(x + 2, y + 2, ts - 4, 12);
+        ctx.fillStyle = '#855a44';
+        ctx.fillRect(x + 4, y + 3, ts - 8, 5);
+        ctx.fillStyle = '#291a14';
+        ctx.fillRect(x, y + ts - 5, ts, 5);
+        break;
+
+      case 2: // Warm sandstone valley trail
+        ctx.fillStyle = '#6e5a46';
+        ctx.fillRect(x, y, ts, ts);
+        ctx.fillStyle = '#856e56';
+        ctx.fillRect(x + 3, y + 4, 11, 8);
+        ctx.fillRect(x + 17, y + 16, 11, 9);
+        ctx.fillStyle = '#574636';
+        ctx.fillRect(x + 16, y + 5, 7, 5);
+        break;
+
+      case 3: {
+        // Sparkling turquoise valley river (solid)
+        ctx.fillStyle = '#0e5870';
+        ctx.fillRect(x, y, ts, ts);
+        const shift = Math.floor(Math.sin(t * 3.5 + r * 0.9) * 3);
+        ctx.fillStyle = '#22a2bd';
+        ctx.fillRect(x + 4 + shift, y + 8, 14, 3);
+        ctx.fillStyle = '#7dd3fc';
+        ctx.fillRect(x + 10 - shift, y + 20, 12, 2);
+        break;
+      }
+
+      case 4: // Ancient cliffside valley ruin wall (solid)
+        ctx.fillStyle = '#3b3254';
+        ctx.fillRect(x, y, ts, ts);
+        ctx.fillStyle = '#56497a';
+        ctx.fillRect(x + 2, y + 2, ts - 4, 11);
+        ctx.fillStyle = '#a78bfa';
+        if (hash === 2 || hash === 5) ctx.fillRect(x + 13, y + 14, 6, 4);
+        ctx.fillStyle = '#221c33';
+        ctx.fillRect(x, y + ts - 4, ts, 4);
+        break;
+
+      case 5: // Sunlit sandstone & indigo temple mosaic floor
+        ctx.fillStyle = (r + c) % 2 === 0 ? '#4d4166' : '#574a73';
+        ctx.fillRect(x, y, ts, ts);
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.24)';
+        ctx.strokeRect(x + 2, y + 2, ts - 4, ts - 4);
+        break;
+
+      case 6: // Timber & iron canyon bridge across vertical river
+        ctx.fillStyle = '#593d28';
+        ctx.fillRect(x, y, ts, ts);
+        ctx.fillStyle = '#785438';
+        ctx.fillRect(x + 3, y + 2, 6, ts - 4);
+        ctx.fillRect(x + 13, y + 2, 6, ts - 4);
+        ctx.fillRect(x + 23, y + 2, 6, ts - 4);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(x, y + 2, ts, 2);
+        ctx.fillRect(x, y + ts - 4, ts, 2);
+        break;
+
+      case 7: {
+        // Vertical Corrupted Logic Gate Barrier
+        ctx.fillStyle = '#6e5a46';
+        ctx.fillRect(x, y, ts, ts);
+        const pulse = 0.55 + 0.35 * Math.sin(t * 7.5 + r);
+        ctx.fillStyle = `rgba(192, 38, 211, ${pulse})`;
+        ctx.fillRect(x + 6, y, 20, ts);
+        ctx.fillStyle = '#f5d0fe';
+        ctx.fillRect(x + 14, y, 4, ts);
+        break;
+      }
+
+      case 8: // Hidden mossy canyon cliff crevice (walkable!)
+        ctx.fillStyle = '#3d281f';
+        ctx.fillRect(x, y, ts, ts);
+        ctx.fillStyle = '#573c2e';
+        ctx.fillRect(x + 2, y + 2, 8, ts - 4);
+        ctx.fillRect(x + 22, y + 2, 8, ts - 4);
+        ctx.fillStyle = Math.sin(t * 6) > 0 ? '#fbbf24' : '#38bdf8';
+        ctx.fillRect(x + 14, y + 14, 4, 4);
+        break;
+
+      default:
+        ctx.fillStyle = '#2b4f3a';
+        ctx.fillRect(x, y, ts, ts);
+    }
+  }
+
+  _drawKingdomMotes(ctx, map, t) {
+    ctx.save();
+    for (let i = 0; i < 20; i++) {
+      const fx = ((i * 181) % (map.cols * map.tileSize)) + Math.sin(t * 1.1 + i) * 24;
+      const fy = ((i * 127) % (map.rows * map.tileSize)) + Math.cos(t * 0.95 + i * 2) * 16;
+      const alpha = 0.25 + 0.5 * Math.abs(Math.sin(t * 2.2 + i));
+      ctx.fillStyle =
+        i % 3 === 0
+          ? `rgba(251, 191, 36, ${alpha})`
+          : i % 2 === 0
+          ? `rgba(167, 139, 250, ${alpha})`
+          : `rgba(56, 189, 248, ${alpha})`;
+      ctx.fillRect(Math.round(fx), Math.round(fy), 3, 3);
+    }
+    ctx.restore();
   }
 
   _drawForestFireflies(ctx, map, t) {

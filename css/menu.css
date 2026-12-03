@@ -1,91 +1,342 @@
 /* ============================================================================
-   THE FORGOTTEN FOREST — Main Menu, Chapter Select, Settings & Auth (menu.css)
+   THE FORGOTTEN FOREST — Modern Scenic Main Menu, Signpost & Modals (menu.css)
    ============================================================================ */
 
-.menu-backdrop-grid {
+.menu-scenic-overlay {
+  background: transparent;
+  padding: 0;
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.menu-scenic-overlay.active {
+  display: block;
+}
+
+/* Top Utility Bar (Frosted Glass HUD Pills) */
+.menu-scenic-topbar {
   position: fixed;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(52, 211, 153, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(52, 211, 153, 0.05) 1px, transparent 1px);
-  background-size: 32px 32px;
+  top: 16px;
+  left: 20px;
+  right: 20px;
+  z-index: 6;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
   pointer-events: none;
 }
 
-.menu-container {
-  width: min(680px, 95vw);
-  padding: 24px 28px;
-  z-index: 2;
-}
-
-.menu-top-bar {
+.menu-seeker-cluster,
+.auth-actions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
-  margin-bottom: 20px;
-  padding-bottom: 12px;
-  border-bottom: 2px solid var(--border-mid);
+  pointer-events: auto;
 }
 
-.status-pill {
+.glass-pill {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  padding: 8px 14px;
+  background: rgba(9, 22, 32, 0.74);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 2px solid rgba(125, 211, 252, 0.28);
+  border-radius: 10px;
+  box-shadow:
+    0 6px 20px rgba(3, 10, 18, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
   font-size: 18px;
-  color: var(--text-muted);
+  color: #dbeafe;
 }
 
 .status-dot {
   width: 10px;
   height: 10px;
+  border-radius: 50%;
   background: var(--accent-gold);
-  border: 2px solid var(--border-dark);
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.7);
+  flex-shrink: 0;
 }
 
 .status-pill.connected .status-dot {
   background: var(--accent-emerald);
-  box-shadow: 0 0 8px var(--accent-emerald);
+  box-shadow: 0 0 10px var(--accent-emerald);
 }
 
-.auth-actions {
-  display: flex;
+.profile-summary {
   gap: 8px;
+  color: #cbd5e1;
 }
 
-.game-logo-block {
+.profile-summary strong {
+  color: #6ee7b7;
+  font-weight: 600;
+}
+
+.pill-sep {
+  opacity: 0.4;
+}
+
+.menu-glass-btn {
+  border-radius: 8px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow:
+    0 4px 14px rgba(4, 12, 20, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+/* ============================================================================
+   SPRITE-BASED TITLE CREST (`assets/ui/menu-title-plaque.png`)
+   ============================================================================ */
+.menu-title-crest {
+  position: fixed;
+  top: clamp(32px, 5vh, 64px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
   text-align: center;
-  margin-bottom: 20px;
+  width: min(760px, 94vw);
+  animation: crestFloat 4.6s ease-in-out infinite;
+}
+
+@keyframes crestFloat {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, -6px); }
+}
+
+.crest-stone-plaque {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  aspect-ratio: 720 / 340;
+  padding: 15% 12% 7%;
+  background: url('../assets/ui/menu-title-plaque.png') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 16px 26px rgba(4, 14, 22, 0.5));
+  overflow: hidden;
 }
 
 .logo-eyebrow {
   font-family: var(--font-pixel);
-  font-size: 9px;
-  color: var(--accent-emerald);
+  font-size: clamp(7px, 0.85vw, 10px);
+  line-height: 1.3;
+  color: #6ee7b7;
   letter-spacing: 0.1em;
-  margin-bottom: 12px;
+  margin: 0;
+  max-width: 100%;
+  text-shadow: 0 2px 0 #07131a;
 }
 
 .game-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0;
+  max-width: 100%;
+}
+
+.title-top {
   font-family: var(--font-pixel);
-  font-size: clamp(20px, 3.4vw, 30px);
-  line-height: 1.35;
-  color: #ecfdf5;
+  font-size: clamp(13px, 1.9vw, 22px);
+  line-height: 1.2;
+  color: #f8fafc;
+  letter-spacing: 0.06em;
   text-shadow:
-    0 4px 0 #0f4c45,
-    0 6px 0 var(--border-dark),
-    0 0 24px rgba(52, 211, 153, 0.35);
-  margin-bottom: 10px;
+    0 3px 0 #1e3a4c,
+    0 5px 0 #071118;
+}
+
+.title-bottom {
+  font-family: var(--font-pixel);
+  font-size: clamp(20px, 3.2vw, 36px);
+  line-height: 1.15;
+  letter-spacing: 0.1em;
+  background: linear-gradient(180deg, #fef08a 0%, #6ee7b7 52%, #10b981 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 0 #08241d) drop-shadow(0 0 14px rgba(52, 211, 153, 0.35));
 }
 
 .game-subtitle {
-  font-size: 22px;
-  color: var(--text-muted);
+  display: inline-block;
+  font-size: clamp(14px, 1.55vw, 21px);
+  line-height: 1.2;
+  color: #d1fae5;
+  max-width: 100%;
+  text-shadow: 0 2px 4px rgba(4, 12, 18, 0.85);
+}
+
+/* ============================================================================
+   SPRITE-BASED WOODEN SIGNPOST (`menu-signpost-pole.png` & `menu-sign-plank.png`)
+   ============================================================================ */
+.menu-signpost-stage {
+  position: fixed;
+  right: clamp(24px, 7vw, 115px);
+  bottom: clamp(10px, 4vh, 52px);
+  z-index: 6;
+}
+
+.wood-signpost {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 28px 0 38px;
+}
+
+.signpost-pole {
+  position: absolute;
+  top: 0;
+  bottom: -44px;
+  left: 50%;
+  width: 68px;
+  transform: translateX(-50%);
+  background: url('../assets/ui/menu-signpost-pole.png') center top / 100% 100% no-repeat;
+  filter: drop-shadow(6px 10px 16px rgba(4, 12, 10, 0.45));
+  z-index: 0;
+}
+
+.sign-plank {
+  position: relative;
+  z-index: 1;
+  width: clamp(246px, 24vw, 310px);
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  filter: drop-shadow(0 8px 14px rgba(4, 12, 16, 0.4));
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease;
+  outline: none;
+}
+
+.sign-plank-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  aspect-ratio: 360 / 96;
+  padding: 0 46px 4px 30px;
+  font-family: var(--font-pixel);
+  font-size: clamp(11px, 1.1vw, 13px);
+  letter-spacing: 0.08em;
+  color: #fffbeb;
+  text-shadow: 0 2px 0 #231409, 0 0 8px rgba(0, 0, 0, 0.45);
+  background-image: url('../assets/ui/menu-sign-plank.png');
+  background-repeat: no-repeat;
+  background-size: 100% 200%;
+  background-position: 0 100%;
+}
+
+.sign-icon {
+  font-size: 13px;
+  color: #fde68a;
+  transition: transform 0.16s ease;
+}
+
+/* Top sprite row (0 0) = Emerald-accented primary plank */
+.sign-plank-primary .sign-plank-inner {
+  font-size: clamp(12px, 1.2vw, 14px);
+  color: #ecfdf5;
+  background-position: 0 0;
+}
+
+.sign-plank-primary .sign-icon {
+  color: #6ee7b7;
+}
+
+/* Organic alternating tilts matching a hand-nailed wooden signpost */
+.sign-plank-1 { transform: rotate(-3.2deg) translateX(4px); }
+.sign-plank-2 { transform: rotate(1.6deg) translateX(-4px); }
+.sign-plank-3 { transform: rotate(-1.8deg) translateX(6px); }
+.sign-plank-4 { transform: rotate(2.1deg) translateX(-2px); }
+
+.sign-plank:hover:not(:disabled),
+.sign-plank:focus-visible:not(:disabled) {
+  transform: rotate(0deg) translateX(-10px) scale(1.045);
+  filter:
+    drop-shadow(0 10px 18px rgba(4, 12, 16, 0.55))
+    drop-shadow(0 0 14px rgba(110, 231, 183, 0.6));
+}
+
+.sign-plank:hover:not(:disabled) .sign-icon,
+.sign-plank:focus-visible:not(:disabled) .sign-icon {
+  transform: translateX(3px);
+}
+
+.sign-plank:active:not(:disabled) {
+  transform: rotate(0deg) translateX(-4px) translateY(2px) scale(0.99);
+}
+
+.sign-plank:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  filter: grayscale(0.55) drop-shadow(0 6px 10px rgba(4, 12, 16, 0.35));
+}
+
+/* ============================================================================
+   BOTTOM BAR: FLOATING CREDITS & COMPACT LOCAL MODE NOTICE
+   ============================================================================ */
+.menu-scenic-bottombar {
+  position: fixed;
+  left: 22px;
+  right: 22px;
+  bottom: 18px;
+  z-index: 6;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  pointer-events: none;
+}
+
+.credits-float-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: #ecfdf5;
+  background: rgba(9, 26, 22, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 2px solid rgba(110, 231, 183, 0.45);
+  border-radius: 10px;
+  box-shadow: 0 6px 16px rgba(4, 12, 16, 0.45);
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.credits-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-gold);
+  box-shadow: 0 0 8px var(--accent-gold);
+}
+
+.credits-float-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-gold);
+  background: rgba(15, 42, 34, 0.88);
 }
 
 .notice-banner {
-  background: rgba(245, 158, 11, 0.12);
+  background: rgba(245, 158, 11, 0.14);
   border: 2px solid var(--accent-amber);
   color: #fef3c7;
   padding: 10px 12px;
@@ -94,47 +345,33 @@
   line-height: 1.35;
 }
 
+.notice-scenic {
+  pointer-events: auto;
+  margin-bottom: 0;
+  margin-right: clamp(0px, 28vw, 350px);
+  max-width: 520px;
+  padding: 8px 14px;
+  font-size: 16px;
+  border-radius: 10px;
+  background: rgba(12, 22, 30, 0.78);
+  border: 2px solid rgba(251, 191, 36, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 6px 18px rgba(4, 10, 18, 0.45);
+}
+
+/* Keep shared modal nav styling for Pause Overlay */
 .menu-nav {
   display: flex;
   flex-direction: column;
   gap: 10px;
   max-width: 380px;
-  margin: 0 auto 22px;
+  margin: 0 auto 8px;
 }
 
 .menu-nav .pixel-btn {
   width: 100%;
-  justify-content: flex-start;
-  padding-left: 20px;
-}
-
-.btn-cursor {
-  color: var(--accent-gold);
-  opacity: 0;
-  transition: opacity 0.1s;
-}
-
-.menu-nav .pixel-btn:hover:not(:disabled) .btn-cursor,
-.menu-nav .pixel-btn:focus-visible .btn-cursor {
-  opacity: 1;
-}
-
-.menu-footer {
-  border-top: 2px solid var(--border-mid);
-  padding-top: 12px;
-}
-
-.profile-summary {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  font-size: 19px;
-  color: var(--text-muted);
-}
-
-.profile-summary strong {
-  color: var(--accent-cyan);
+  justify-content: center;
 }
 
 /* ============================================================================

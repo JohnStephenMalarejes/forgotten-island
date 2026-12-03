@@ -16,7 +16,7 @@ export class Boss extends Enemy {
       speed: config.speed ?? 32,
     });
 
-    this.bossMechanic = config.bossMechanic || null; // 'box_model_crush' | 'structural_restoration'
+    this.bossMechanic = config.bossMechanic || null; // 'box_model_crush' | 'structural_restoration' | 'infinite_loop_trap' | 'engine_restoration'
     this.phases = config.phases || [];
     this.restoredPhases = 0;
     this.chargeCounter = 0;
@@ -38,7 +38,11 @@ export class Boss extends Enemy {
    * Returns a mechanic event message if triggered.
    */
   onTurnResolved(wasCorrect) {
-    if (this.bossMechanic === 'box_model_crush') {
+    if (this.bossMechanic === 'box_model_crush' || this.bossMechanic === 'infinite_loop_trap') {
+      const isLoop = this.bossMechanic === 'infinite_loop_trap';
+      const moveName = isLoop ? 'INFINITE LOOP TRAP' : 'BOX MODEL CRUSH';
+      const extraLabel = isLoop ? 'LOOP OVERFLOW DAMAGE' : 'OVERFLOW DAMAGE';
+
       if (this.isChargingSpecial) {
         this.isChargingSpecial = false;
         this.chargeCounter = 0;
@@ -46,13 +50,13 @@ export class Boss extends Enemy {
           return {
             interrupted: true,
             bonusDamage: 15,
-            banner: 'BOX MODEL CRUSH INTERRUPTED! +15 BONUS DAMAGE!',
+            banner: `${moveName} INTERRUPTED! +15 BONUS DAMAGE!`,
           };
         }
         return {
           specialHit: true,
           extraEnemyDamage: 10,
-          banner: 'BOX MODEL CRUSH LANDS! +10 OVERFLOW DAMAGE!',
+          banner: `${moveName} LANDS! +10 ${extraLabel}!`,
         };
       }
 
@@ -61,12 +65,15 @@ export class Boss extends Enemy {
         this.isChargingSpecial = true;
         return {
           charging: true,
-          banner: 'WARNING: CHARGING "BOX MODEL CRUSH"! ANSWER CORRECTLY TO INTERRUPT!',
+          banner: `WARNING: CHARGING "${moveName}"! ANSWER CORRECTLY TO INTERRUPT!`,
         };
       }
     }
 
-    if (this.bossMechanic === 'structural_restoration') {
+    if (
+      this.bossMechanic === 'structural_restoration' ||
+      this.bossMechanic === 'engine_restoration'
+    ) {
       const hpRatio = this.hp / this.maxHp;
       let targetPhase = 0;
       if (hpRatio <= 0.68) targetPhase = 1;
@@ -75,14 +82,23 @@ export class Boss extends Enemy {
 
       if (targetPhase > this.restoredPhases) {
         this.restoredPhases = targetPhase;
-        const labels = [
-          '<HEADER> PILLAR RESTORED!',
-          'CSS GRID SKELETON RESTORED!',
-          'SEMANTIC CORE FULLY RESTORED!',
-        ];
+        const labels =
+          this.bossMechanic === 'engine_restoration'
+            ? [
+                'PHP ENGINE RESTORED!',
+                'FORM PIPELINE RESTORED!',
+                'BOOTSTRAP GRID FULLY RESTORED!',
+              ]
+            : [
+                '<HEADER> PILLAR RESTORED!',
+                'CSS GRID SKELETON RESTORED!',
+                'SEMANTIC CORE FULLY RESTORED!',
+              ];
+        const prefix =
+          this.bossMechanic === 'engine_restoration' ? 'ENGINE PILLAR' : 'STRUCTURE REPAIRED';
         return {
           phaseRestored: this.restoredPhases,
-          banner: `STRUCTURE REPAIRED (${this.restoredPhases}/3): ${labels[this.restoredPhases - 1]}`,
+          banner: `${prefix} (${this.restoredPhases}/3): ${labels[this.restoredPhases - 1]}`,
         };
       }
     }

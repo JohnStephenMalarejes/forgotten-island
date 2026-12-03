@@ -151,10 +151,155 @@ export const ASSETS_CONFIG = {
     },
   },
 
+  // Chapter 2: The Dynamic Kingdom (PHP & Bootstrap)
+  enemy_variable_thief: {
+    path: 'assets/enemies/variable-thief.png',
+    frameWidth: 96,
+    frameHeight: 96,
+    placeholderColor: '#818cf8',
+    placeholderAccent: '#fbbf24',
+    placeholderLabel: '$VAR',
+    animations: {
+      idle: { row: 0, startCol: 0, count: 4, fps: 4 },
+      walk: { row: 0, startCol: 0, count: 4, fps: 6 },
+    },
+  },
+
+  enemy_loop_creature: {
+    path: 'assets/enemies/loop-creature.png',
+    frameWidth: 96,
+    frameHeight: 96,
+    placeholderColor: '#c084fc',
+    placeholderAccent: '#38bdf8',
+    placeholderLabel: 'LOOP',
+    animations: {
+      idle: { row: 0, startCol: 0, count: 4, fps: 4 },
+      walk: { row: 0, startCol: 0, count: 4, fps: 6 },
+    },
+  },
+
+  enemy_function_phantom: {
+    path: 'assets/enemies/function-phantom.png',
+    frameWidth: 96,
+    frameHeight: 96,
+    placeholderColor: '#38bdf8',
+    placeholderAccent: '#c084fc',
+    placeholderLabel: 'fn()',
+    animations: {
+      idle: { row: 0, startCol: 0, count: 4, fps: 4 },
+      walk: { row: 0, startCol: 0, count: 4, fps: 6 },
+    },
+  },
+
+  enemy_form_corruptor: {
+    path: 'assets/enemies/form-corruptor.png',
+    frameWidth: 96,
+    frameHeight: 96,
+    placeholderColor: '#e879f9',
+    placeholderAccent: '#fb923c',
+    placeholderLabel: 'POST!',
+    animations: {
+      idle: { row: 0, startCol: 0, count: 4, fps: 4 },
+      walk: { row: 0, startCol: 0, count: 4, fps: 6 },
+    },
+  },
+
+  boss_infinite_loop: {
+    path: 'assets/bosses/infinite-loop.png',
+    frameWidth: 128,
+    frameHeight: 128,
+    placeholderColor: '#a855f7',
+    placeholderAccent: '#38bdf8',
+    placeholderLabel: 'INF-LOOP',
+    portrait: {
+      sx: 36,
+      sy: 10,
+      sw: 56,
+      sh: 56,
+      accent: '#c084fc',
+      bg: 'radial-gradient(circle at 50% 35%, #3b1763 0%, #110820 78%)',
+      pixelated: false,
+    },
+    animations: {
+      idle: { row: 0, startCol: 0, count: 4, fps: 3.5 },
+      walk: { row: 0, startCol: 0, count: 4, fps: 5 },
+    },
+  },
+
+  boss_logic_devourer: {
+    path: 'assets/bosses/logic-devourer.png',
+    frameWidth: 160,
+    frameHeight: 160,
+    placeholderColor: '#c026d3',
+    placeholderAccent: '#fbbf24',
+    placeholderLabel: 'DEVOURER',
+    portrait: {
+      sx: 46,
+      sy: 6,
+      sw: 68,
+      sh: 68,
+      accent: '#e879f9',
+      bg: 'radial-gradient(circle at 50% 35%, #4a1259 0%, #13061c 78%)',
+      pixelated: false,
+    },
+    animations: {
+      idle: { row: 0, startCol: 0, count: 4, fps: 3 },
+      walk: { row: 0, startCol: 0, count: 4, fps: 5 },
+    },
+  },
+
   tileset_forest: {
     path: 'assets/tilesets/forgotten-forest.png',
     tileSize: 64,
     placeholderLabel: 'TILESET',
+  },
+
+  tileset_valley: {
+    path: 'assets/tilesets/dynamic-valley.png',
+    tileSize: 64,
+    placeholderLabel: 'VALLEY',
+  },
+
+  menu_backdrop: {
+    path: 'assets/maps/menu-backdrop.png',
+    frameWidth: 1280,
+    frameHeight: 720,
+    placeholderLabel: 'MENU BG',
+  },
+
+  menu_props: {
+    path: 'assets/ui/menu-props.png',
+    frameWidth: 160,
+    frameHeight: 128,
+    placeholderLabel: 'PROPS',
+    animations: {
+      cloud:          { frames: [{ x: 0,   y: 0, w: 160, h: 80  }], fps: 1 },
+      mushroom:       { frames: [{ x: 160, y: 0, w: 64,  h: 64  }], fps: 1 },
+      banner_kingdom: { frames: [{ x: 224, y: 0, w: 96,  h: 128 }], fps: 1 },
+      banner_corrupt: { frames: [{ x: 320, y: 0, w: 96,  h: 128 }], fps: 1 },
+      bird:           { frames: [{ x: 416, y: 0, w: 64,  h: 48  }], fps: 1 },
+    },
+  },
+
+  menu_title_plaque: {
+    path: 'assets/ui/menu-title-plaque.png',
+    frameWidth: 720,
+    frameHeight: 340,
+    placeholderLabel: 'PLAQUE',
+  },
+
+  menu_signpost_pole: {
+    path: 'assets/ui/menu-signpost-pole.png',
+    frameWidth: 80,
+    frameHeight: 520,
+    placeholderLabel: 'POST',
+  },
+
+  menu_sign_plank: {
+    path: 'assets/ui/menu-sign-plank.png',
+    frameWidth: 360,
+    frameHeight: 96,
+    placeholderLabel: 'SIGN',
   },
 
   ui_memory_core: {

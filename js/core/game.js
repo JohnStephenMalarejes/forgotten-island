@@ -9,6 +9,7 @@ import { Camera } from './camera.js';
 import { Player } from '../entities/player.js';
 import { SpriteAnimationSystem } from '../systems/animation.js';
 import { soundManager } from '../audio/SoundManager.js';
+import { musicManager } from '../audio/MusicManager.js';
 import { QuizSystem } from '../systems/quiz.js';
 import { BattleSystem } from '../systems/battle.js';
 import { ProgressionSystem } from '../systems/progression.js';
@@ -27,6 +28,7 @@ class ForgottenForestGame {
     this.canvas = document.getElementById('game-canvas');
     this.input = new InputManager();
     this.audio = soundManager;
+    this.music = musicManager;
     this.spriteSystem = new SpriteAnimationSystem();
     this.notifications = new Notifications();
 
@@ -105,20 +107,21 @@ class ForgottenForestGame {
     }
 
     this._refreshMainMenu();
+    this.music.playTrack('menu');
     this.engine.start();
   }
 
   _bindGlobalUiSfx() {
     // Delegated button hover & click sound effects across all UI screens
     document.addEventListener('pointerover', (e) => {
-      const btn = e.target?.closest?.('.pixel-btn:not(:disabled), .link-btn, .choice-btn:not(:disabled)');
+      const btn = e.target?.closest?.('.pixel-btn:not(:disabled), .sign-plank:not(:disabled), .credits-float-btn:not(:disabled), .link-btn, .choice-btn:not(:disabled)');
       if (btn && !btn.contains(e.relatedTarget)) {
         this.audio.play('ui_hover');
       }
     });
 
     document.addEventListener('click', (e) => {
-      const btn = e.target?.closest?.('.pixel-btn:not(:disabled), .link-btn');
+      const btn = e.target?.closest?.('.pixel-btn:not(:disabled), .sign-plank:not(:disabled), .credits-float-btn:not(:disabled), .link-btn');
       if (btn) {
         this.audio.play('ui_click');
       }
@@ -133,6 +136,12 @@ class ForgottenForestGame {
       this.audio.mute();
     } else {
       this.audio.unmute();
+    }
+    this.music.setVolume(this.currentSettings.bgmVolume ?? 0.45);
+    if (this.currentSettings.bgmMuted) {
+      this.music.mute();
+    } else {
+      this.music.unmute();
     }
     this.spriteSystem.showPlaceholderTags = Boolean(this.currentSettings.showPlaceholderTags);
 
@@ -163,8 +172,19 @@ class ForgottenForestGame {
   }
 
   continueGame() {
-    const target = Math.min(1, Math.max(0, this.progression.state.currentChapter ?? 0));
-    this.startChapter(target);
+    const savedChapter = Math.max(0, this.progression.state.currentChapter ?? 0);
+    const savedDef = this.chapterManager.getChapterDefinition(savedChapter);
+    if (savedDef?.isPlayable && this.progression.isChapterUnlocked(savedChapter)) {
+      this.startChapter(savedChapter);
+      return;
+    }
+
+    // Fallback to the highest unlocked playable chapter
+    const playableUnlocked = this.chapterManager
+      .getAllChapters()
+      .filter((c) => c.isPlayable && this.progression.isChapterUnlocked(c.chapterNumber));
+    const best = playableUnlocked[playableUnlocked.length - 1];
+    this.startChapter(best ? best.chapterNumber : 0);
   }
 
   openChapterSelect() {
@@ -193,6 +213,8 @@ class ForgottenForestGame {
     this.hudUI.show();
 
     this._syncHud();
+    this.music.setDucked(false);
+    this._playRegionMusic(chapterNumber);
 
     // Show chapter story intro dialogue
     if (loaded.definition.introDialogue?.length) {
@@ -205,15 +227,27 @@ class ForgottenForestGame {
     }
   }
 
+  _playRegionMusic(chapterNumber) {
+    if (chapterNumber === 0) {
+      this.music.playTrack('prologue');
+    } else if (chapterNumber === 2) {
+      this.music.playTrack('valley');
+    } else {
+      this.music.playTrack('forest');
+    }
+  }
+
   pauseGame() {
     if (this.engine.state !== STATES.EXPLORING) return;
     this.engine.setState(STATES.PAUSED);
+    this.music.setDucked(true);
     this.mainMenuUI.showPause();
   }
 
   resumeGame() {
     if (this.engine.state !== STATES.PAUSED) return;
     this.audio.play('ui_menu_close');
+    this.music.setDucked(false);
     this.mainMenuUI.hidePause();
     this.engine.setState(STATES.EXPLORING);
   }
@@ -230,6 +264,8 @@ class ForgottenForestGame {
 
   returnToMainMenu() {
     this.audio.stop();
+    this.music.setDucked(false);
+    this.music.playTrack('menu');
     this.battleUI.close();
     this.hudUI.hide();
     this.hudUI.hideChapterComplete();
@@ -396,6 +432,8 @@ class ForgottenForestGame {
     this.camera.triggerShake(6, 0.25);
     const isBoss = enemy.enemyType === 'boss' || enemy.enemyType === 'mini_boss';
     this.audio.play(isBoss ? 'boss_appear' : 'enemy_appear');
+    this.music.setDucked(false);
+    this.music.playTrack(isBoss ? 'boss' : 'battle');
 
     if (enemy.introDialogue?.length) {
       this.engine.setState(STATES.DIALOGUE);
@@ -458,12 +496,14 @@ class ForgottenForestGame {
         return;
       }
 
+      this._playRegionMusic(this.activeChapterNumber);
       this.engine.setState(STATES.EXPLORING);
       this._syncHud();
       return;
     }
 
     if (outcome === 'defeat') {
+      this.music.setDucked(true);
       this.engine.setState(STATES.GAME_OVER);
       this.hudUI.showGameOver();
       return;
@@ -471,6 +511,7 @@ class ForgottenForestGame {
 
     // Retreat
     this.audio.play('ui_menu_close');
+    this._playRegionMusic(this.activeChapterNumber);
     this.notifications.show('RETREATED', 'Study the Code Shrines and return stronger!', 'warn');
     this.engine.setState(STATES.EXPLORING);
     this._syncHud();
@@ -538,29 +579,66 @@ class ForgottenForestGame {
     const w = window.innerWidth;
     const h = window.innerHeight;
 
-    const grad = ctx.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, '#071018');
-    grad.addColorStop(0.6, '#0c201d');
-    grad.addColorStop(1, '#091512');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, w, h);
-
-    // Pixelated silhouettes of ancient forest pines
-    ctx.fillStyle = '#0e2921';
-    for (let x = -20; x < w + 40; x += 64) {
-      const treeH = 140 + ((x * 13) % 70);
-      ctx.fillRect(x, h - treeH, 36, treeH);
-      ctx.fillRect(x + 8, h - treeH - 28, 20, 28);
+    // 1. Sprite-based Scenic World Backdrop (`assets/maps/menu-backdrop.png`)
+    const bgImg = this.spriteSystem.getImage('menu_backdrop');
+    if (bgImg) {
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      const scale = Math.max(w / bgImg.width, h / bgImg.height);
+      const dw = bgImg.width * scale;
+      const dh = bgImg.height * scale;
+      const dx = (w - dw) / 2;
+      const dy = (h - dh) / 2;
+      ctx.drawImage(bgImg, dx, dy, dw, dh);
+    } else {
+      ctx.fillStyle = '#0f2942';
+      ctx.fillRect(0, 0, w, h);
     }
 
-    // Subtle ambient drifting forest motes
-    for (let i = 0; i < 30; i++) {
-      const px = ((i * 97 + t * (12 + (i % 4) * 5)) % (w + 40)) - 20;
-      const py = ((i * 67) % h) + Math.sin(t * 1.4 + i) * 18;
-      const alpha = 0.25 + 0.5 * Math.abs(Math.sin(t * 1.8 + i));
-      ctx.fillStyle = i % 2 === 0 ? `rgba(52, 211, 153, ${alpha})` : `rgba(56, 189, 248, ${alpha})`;
-      ctx.fillRect(Math.round(px), Math.round(py), 4, 4);
+    // 2. Animated Drifting Cloud & Bird Sprites (`assets/ui/menu-props.png`)
+    const clouds = [
+      { x: 0.12, y: 0.11, s: 1.05, spd: 9 },
+      { x: 0.46, y: 0.08, s: 0.85, spd: 6 },
+      { x: 0.78, y: 0.13, s: 1.15, spd: 11 },
+      { x: 0.28, y: 0.25, s: 0.72, spd: 5 },
+    ];
+    for (const c of clouds) {
+      const cw = 150 * c.s;
+      const ch = 75 * c.s;
+      const cx = ((c.x * w + t * c.spd) % (w + cw * 1.4)) - cw;
+      this.spriteSystem.drawAnimated(ctx, 'menu_props', 'cloud', t, cx, c.y * h, cw, ch, { hideTag: true });
     }
+
+    const bird1X = ((w * 0.28 + t * 18) % (w + 90)) - 45;
+    const bird2X = ((w * 0.86 - t * 14 + w * 4) % (w + 90)) - 45;
+    this.spriteSystem.drawAnimated(ctx, 'menu_props', 'bird', t, bird1X, h * 0.34 + Math.sin(t * 4) * 4, 34, 26, { hideTag: true });
+    this.spriteSystem.drawAnimated(ctx, 'menu_props', 'bird', t, bird1X + 26, h * 0.365 + Math.cos(t * 4) * 3, 26, 20, { hideTag: true });
+    this.spriteSystem.drawAnimated(ctx, 'menu_props', 'bird', t, bird2X, h * 0.37 + Math.sin(t * 3.5) * 4, 30, 22, { hideTag: true });
+
+    // 3. Scenic Environment Prop Sprites (Kingdom Banner, Corrupted Banner, Forest Toadstools)
+    const bannerH = Math.min(92, Math.max(58, w * 0.072));
+    const bannerW = bannerH * 0.75;
+    this.spriteSystem.drawAnimated(ctx, 'menu_props', 'banner_kingdom', t, w * 0.125, h * 0.65, bannerW, bannerH, { hideTag: true });
+    this.spriteSystem.drawAnimated(ctx, 'menu_props', 'banner_corrupt', t, w * 0.545, h * 0.56, bannerW * 0.8, bannerH * 0.8, { hideTag: true });
+
+    const mushSize = Math.min(44, Math.max(28, w * 0.032));
+    this.spriteSystem.drawAnimated(ctx, 'menu_props', 'mushroom', t, w * 0.23, h * 0.87, mushSize, mushSize, { hideTag: true });
+    this.spriteSystem.drawAnimated(ctx, 'menu_props', 'mushroom', t, w * 0.59, h * 0.76, mushSize * 0.75, mushSize * 0.75, { hideTag: true });
+    this.spriteSystem.drawAnimated(ctx, 'menu_props', 'mushroom', t, w * 0.91, h * 0.89, mushSize * 1.1, mushSize * 1.1, { hideTag: true });
+
+    // 4. Live Animated In-Game Character & Object Sprites on Both Sides of the River
+    const leftBaseY = h * 0.79;
+    const shrineSize = Math.min(92, Math.max(60, w * 0.078));
+    this.spriteSystem.drawAnimated(ctx, 'ui_code_shrine', 'activated', t, w * 0.075, leftBaseY - shrineSize * 0.8, shrineSize, shrineSize, { hideTag: true });
+
+    const heroSize = Math.min(104, Math.max(68, w * 0.088));
+    this.spriteSystem.drawAnimated(ctx, 'guide_lira', 'idle', t, w * 0.235, leftBaseY - heroSize * 0.94, heroSize * 0.94, heroSize * 0.94, { hideTag: true });
+    this.spriteSystem.drawAnimated(ctx, 'player', 'idle_right', t, w * 0.17, leftBaseY - heroSize * 0.8, heroSize, heroSize, { facing: 'right', hideTag: true });
+
+    const foeSize = Math.min(72, Math.max(46, w * 0.058));
+    const foeY = h * 0.66;
+    this.spriteSystem.drawAnimated(ctx, 'enemy_missing_tag', 'idle', t, w * 0.495, foeY - foeSize * 0.45, foeSize, foeSize, { hideTag: true });
+    this.spriteSystem.drawAnimated(ctx, 'enemy_variable_thief', 'idle', t + 0.4, w * 0.565, foeY - foeSize * 0.36, foeSize, foeSize, { hideTag: true });
   }
 }
 

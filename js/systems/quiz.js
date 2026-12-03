@@ -14,10 +14,12 @@
 import { getSupabaseClient, invokeEdgeFunction, isSupabaseConfigured } from '../config/supabase.js';
 import { GAME_CONFIG } from '../config/game-config.js';
 import { CHAPTER_0_QUESTIONS, CHAPTER_1_QUESTIONS } from '../data/chapter-1-data.js';
+import { CHAPTER_2_QUESTIONS } from '../data/chapter-2-data.js';
 
 const LOCAL_QUESTION_BANKS = {
   0: CHAPTER_0_QUESTIONS,
   1: CHAPTER_1_QUESTIONS,
+  2: CHAPTER_2_QUESTIONS,
 };
 
 export class QuizSystem {

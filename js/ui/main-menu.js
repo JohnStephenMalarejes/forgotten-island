@@ -36,6 +36,9 @@ export class MainMenuUI {
     this.chkSfxMuted = document.getElementById('setting-sfx-muted');
     this.rngSfxVolume = document.getElementById('setting-sfx-volume');
     this.elSfxVolumeLabel = document.getElementById('setting-sfx-volume-label');
+    this.chkBgmMuted = document.getElementById('setting-bgm-muted');
+    this.rngBgmVolume = document.getElementById('setting-bgm-volume');
+    this.elBgmVolumeLabel = document.getElementById('setting-bgm-volume-label');
     this.chkTags = document.getElementById('setting-placeholder-tags');
 
     this._bindEvents();
@@ -60,17 +63,23 @@ export class MainMenuUI {
 
     const emitSettings = () => {
       const volPct = this.rngSfxVolume ? Number(this.rngSfxVolume.value) : 80;
+      const bgmPct = this.rngBgmVolume ? Number(this.rngBgmVolume.value) : 45;
       if (this.elSfxVolumeLabel) this.elSfxVolumeLabel.textContent = `${volPct}%`;
+      if (this.elBgmVolumeLabel) this.elBgmVolumeLabel.textContent = `${bgmPct}%`;
       this.cb.onSettingsChanged({
         battleTimer: this.chkTimer.checked,
         sfxMuted: this.chkSfxMuted ? this.chkSfxMuted.checked : false,
         sfxVolume: volPct / 100,
+        bgmMuted: this.chkBgmMuted ? this.chkBgmMuted.checked : false,
+        bgmVolume: bgmPct / 100,
         showPlaceholderTags: this.chkTags.checked,
       });
     };
     this.chkTimer?.addEventListener('change', emitSettings);
     this.chkSfxMuted?.addEventListener('change', emitSettings);
     this.rngSfxVolume?.addEventListener('input', emitSettings);
+    this.chkBgmMuted?.addEventListener('change', emitSettings);
+    this.rngBgmVolume?.addEventListener('input', emitSettings);
     this.chkTags?.addEventListener('change', emitSettings);
   }
 
@@ -80,6 +89,10 @@ export class MainMenuUI {
     const volPct = Math.round((settings.sfxVolume ?? 0.8) * 100);
     if (this.rngSfxVolume) this.rngSfxVolume.value = String(volPct);
     if (this.elSfxVolumeLabel) this.elSfxVolumeLabel.textContent = `${volPct}%`;
+    if (this.chkBgmMuted) this.chkBgmMuted.checked = Boolean(settings.bgmMuted);
+    const bgmPct = Math.round((settings.bgmVolume ?? 0.45) * 100);
+    if (this.rngBgmVolume) this.rngBgmVolume.value = String(bgmPct);
+    if (this.elBgmVolumeLabel) this.elBgmVolumeLabel.textContent = `${bgmPct}%`;
     if (this.chkTags) this.chkTags.checked = Boolean(settings.showPlaceholderTags);
   }
 

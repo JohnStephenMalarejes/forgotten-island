@@ -4,6 +4,7 @@
 
 import { renderCodeBlockHtml, renderCodeIntoElement } from './code-formatter.js';
 import { soundManager } from '../audio/SoundManager.js';
+import { musicManager } from '../audio/MusicManager.js';
 
 export class HudUI {
   constructor(callbacks, spriteSystem = null) {
@@ -48,6 +49,13 @@ export class HudUI {
     this.activePortraitKey = null;
     this._lastPortraitTime = 0;
 
+    // Typewriter state
+    this.fullDialogueText = '';
+    this.typedChars = 0;
+    this.isTypingDialogue = false;
+    this.typewriterTimer = null;
+    this.activeVoiceProfile = 'system';
+
     this._bindEvents();
   }
 
@@ -82,6 +90,7 @@ export class HudUI {
   }
 
   hide() {
+    this._stopTypewriter();
     this.hudEl?.classList.add('hidden');
     this.elInteractPrompt?.classList.add('hidden');
     this.dialogueBox?.classList.add('hidden');
@@ -140,9 +149,10 @@ export class HudUI {
     const page = this.dialogueQueue[this.dialogueIndex];
     if (!page) return;
 
+    this._stopTypewriter();
+
     this.elSpeaker.textContent = page.speaker || 'SYSTEM';
     this.elTag.textContent = page.tag || 'STORY';
-    this.elText.textContent = page.text || '';
 
     renderCodeIntoElement(this.elCode, page.code);
 
@@ -175,8 +185,73 @@ export class HudUI {
     }
 
     this.elPage.textContent = `${this.dialogueIndex + 1} / ${this.dialogueQueue.length}`;
+
+    // Determine character voice blip profile
+    const speakerUpper = String(page.speaker || '').toUpperCase();
+    const tagUpper = String(page.tag || '').toUpperCase();
+    if (portraitKey === 'guide_lira' || speakerUpper.includes('LIRA')) {
+      this.activeVoiceProfile = 'guide';
+    } else if (String(portraitKey || '').startsWith('boss_') || tagUpper.includes('BOSS')) {
+      this.activeVoiceProfile = 'boss';
+    } else {
+      this.activeVoiceProfile = 'system';
+    }
+
+    this._startTypewriter(page.text || '');
+  }
+
+  _startTypewriter(text) {
+    this.fullDialogueText = String(text);
+    this.typedChars = 0;
+
+    if (!this.fullDialogueText) {
+      this.elText.textContent = '';
+      this._finishTyping();
+      return;
+    }
+
+    this.isTypingDialogue = true;
+    this.elText.textContent = '';
+    this.elText.classList.add('is-typing');
+    this.elPortraitFrame?.classList.add('is-speaking');
+    this.btnDialogueNext.textContent = 'SKIP [SPACE]';
+
+    this.typewriterTimer = window.setInterval(() => {
+      this.typedChars += 1;
+      this.elText.textContent = this.fullDialogueText.slice(0, this.typedChars);
+
+      const ch = this.fullDialogueText[this.typedChars - 1];
+      if (ch && !/\s/.test(ch)) {
+        musicManager.playSpeechBlip(
+          this.activeVoiceProfile,
+          soundManager.getVolume(),
+          soundManager.isMuted()
+        );
+      }
+
+      if (this.typedChars >= this.fullDialogueText.length) {
+        this._finishTyping();
+      }
+    }, 24);
+  }
+
+  _finishTyping() {
+    this._stopTypewriter();
+    this.isTypingDialogue = false;
+    this.elText.textContent = this.fullDialogueText;
+    this.elText.classList.remove('is-typing');
+    this.elPortraitFrame?.classList.remove('is-speaking');
     this.btnDialogueNext.textContent =
       this.dialogueIndex === this.dialogueQueue.length - 1 ? 'CLOSE [SPACE]' : 'NEXT [SPACE]';
+  }
+
+  _stopTypewriter() {
+    if (this.typewriterTimer) {
+      clearInterval(this.typewriterTimer);
+      this.typewriterTimer = null;
+    }
+    this.elText?.classList.remove('is-typing');
+    this.elPortraitFrame?.classList.remove('is-speaking');
   }
 
   renderDialoguePortrait(elapsedTime = 0) {
@@ -203,8 +278,15 @@ export class HudUI {
   advanceDialogue() {
     if (this.dialogueBox?.classList.contains('hidden')) return;
 
+    // First Space/Click while typing reveals the full line instantly
+    if (this.isTypingDialogue) {
+      this._finishTyping();
+      return;
+    }
+
     this.dialogueIndex += 1;
     if (this.dialogueIndex >= this.dialogueQueue.length) {
+      this._stopTypewriter();
       soundManager.play('ui_menu_close');
       this.dialogueBox.classList.add('hidden');
       this.elPortraitFrame?.classList.add('hidden');
@@ -268,10 +350,12 @@ export class HudUI {
 
     const nextBtn = document.getElementById('btn-next-chapter');
     if (nextChapterDef && nextChapterDef.isPlayable) {
+      nextBtn.classList.remove('hidden');
       nextBtn.textContent = `PLAY ${nextChapterDef.shortName}`;
       nextBtn.disabled = false;
     } else if (nextChapterDef) {
-      nextBtn.textContent = `${nextChapterDef.shortName} (COMING IN PHASE 3)`;
+      nextBtn.classList.remove('hidden');
+      nextBtn.textContent = `${nextChapterDef.shortName} (COMING SOON)`;
       nextBtn.disabled = true;
     } else {
       nextBtn.classList.add('hidden');

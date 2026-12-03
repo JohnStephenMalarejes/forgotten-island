@@ -11,6 +11,12 @@ All paths and frame rectangles (including irregular spritesheet layouts) are con
 - `enemies/layout-phantom.png` — Chapter 1 Enemy: Layout Phantom
 - `bosses/layout-destroyer.png` — Chapter 1 Mini-Boss: The Layout Destroyer
 - `bosses/broken-architect.png` — Chapter 1 Final Boss: THE BROKEN ARCHITECT
+- `enemies/variable-thief.png` — Chapter 2 Enemy: Variable Thief
+- `enemies/loop-creature.png` — Chapter 2 Enemy: Loop Creature
+- `enemies/function-phantom.png` — Chapter 2 Enemy: Function Phantom
+- `enemies/form-corruptor.png` — Chapter 2 Enemy: Form Corruptor
+- `bosses/infinite-loop.png` — Chapter 2 Mini-Boss: The Infinite Loop
+- `bosses/logic-devourer.png` — Chapter 2 Final Boss: THE LOGIC DEVOURER
 - `tilesets/forgotten-forest.png` — Chapter 1 tilemap spritesheet
 - `effects/code-slash.png` — Battle attack & corruption effects
 - `ui/memory-core.png` — Memory Core collectible sprite
