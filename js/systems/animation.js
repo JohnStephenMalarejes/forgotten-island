@@ -17,23 +17,40 @@ export class SpriteAnimationSystem {
   constructor() {
     this.images = new Map();
     this.status = new Map(); // 'loading' | 'ready' | 'missing'
+    this.portraitImages = new Map();
+    this.portraitStatus = new Map();
     this.showPlaceholderTags = true;
     this._preloadAll();
   }
 
   _preloadAll() {
     for (const [key, cfg] of Object.entries(ASSETS_CONFIG)) {
-      if (!cfg.path) continue;
-      this.status.set(key, 'loading');
-      const img = new Image();
-      img.onload = () => {
-        this.images.set(key, img);
-        this.status.set(key, 'ready');
-      };
-      img.onerror = () => {
-        this.status.set(key, 'missing');
-      };
-      img.src = cfg.path;
+      if (cfg.path) {
+        this.status.set(key, 'loading');
+        const img = new Image();
+        img.onload = () => {
+          this.images.set(key, img);
+          this.status.set(key, 'ready');
+        };
+        img.onerror = () => {
+          this.status.set(key, 'missing');
+        };
+        img.src = cfg.path;
+      }
+
+      const portraitPath = cfg.portraitPath || cfg.portrait?.path;
+      if (portraitPath) {
+        this.portraitStatus.set(key, 'loading');
+        const pImg = new Image();
+        pImg.onload = () => {
+          this.portraitImages.set(key, pImg);
+          this.portraitStatus.set(key, 'ready');
+        };
+        pImg.onerror = () => {
+          this.portraitStatus.set(key, 'missing');
+        };
+        pImg.src = portraitPath;
+      }
     }
   }
 
@@ -43,6 +60,81 @@ export class SpriteAnimationSystem {
 
   getImage(key) {
     return this.hasLoadedImage(key) ? this.images.get(key) : null;
+  }
+
+  getPortraitImage(key) {
+    return this.portraitStatus.get(key) === 'ready' && this.portraitImages.has(key)
+      ? this.portraitImages.get(key)
+      : null;
+  }
+
+  getPortraitMeta(assetKey) {
+    const cfg = ASSETS_CONFIG[assetKey] || {};
+    const portrait = cfg.portrait || {};
+    return {
+      accent: portrait.accent || cfg.placeholderColor || '#fbbf24',
+      bg: portrait.bg || 'radial-gradient(circle at 50% 35%, #1c3245 0%, #0a141d 78%)',
+    };
+  }
+
+  /**
+   * Draws a character face portrait onto a dialogue portrait canvas.
+   * Uses a dedicated portrait PNG if configured, otherwise crops the face
+   * region from the character's animated idle spritesheet (or renders a
+   * zoomed pixel-art fallback if the image is missing).
+   */
+  drawPortrait(ctx, assetKey, elapsed, dw, dh) {
+    if (!ctx) return;
+    const cfg = ASSETS_CONFIG[assetKey] || {};
+    const portraitCfg = cfg.portrait || {};
+    const pixelated = portraitCfg.pixelated !== false;
+
+    ctx.save();
+    ctx.clearRect(0, 0, dw, dh);
+    ctx.imageSmoothingEnabled = !pixelated;
+    if (!pixelated) {
+      ctx.imageSmoothingQuality = 'high';
+    }
+
+    const dedicated = this.getPortraitImage(assetKey);
+    if (dedicated) {
+      ctx.drawImage(dedicated, 0, 0, dedicated.width, dedicated.height, 0, 0, dw, dh);
+      ctx.restore();
+      return;
+    }
+
+    const img = this.getImage(assetKey);
+    if (img) {
+      const animName = portraitCfg.anim || 'idle';
+      const frame = this._resolveFrame(cfg, animName, elapsed);
+
+      // Default to upper-center square crop if no explicit face box is configured
+      const cropW = portraitCfg.sw || Math.round(frame.sw * 0.45);
+      const cropH = portraitCfg.sh || cropW;
+      const offsetX = portraitCfg.sx ?? Math.round((frame.sw - cropW) / 2);
+      const offsetY = portraitCfg.sy ?? Math.round(frame.sh * 0.05);
+
+      const sx = Math.max(0, Math.min(img.width - 1, frame.sx + offsetX));
+      const sy = Math.max(0, Math.min(img.height - 1, frame.sy + offsetY));
+      const sw = Math.max(1, Math.min(cropW, img.width - sx));
+      const sh = Math.max(1, Math.min(cropH, img.height - sy));
+
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, dw, dh);
+      ctx.restore();
+      return;
+    }
+
+    // Zoomed-in pixel-art placeholder fallback focusing on head & shoulders
+    const zoom = 1.95;
+    const drawW = dw * zoom;
+    const drawH = dh * zoom;
+    const drawX = (dw - drawW) / 2;
+    const drawY = -dh * 0.16;
+    this._drawPixelPlaceholder(ctx, assetKey, cfg, 'idle', elapsed, drawX, drawY, drawW, drawH, {
+      hideTag: true,
+      facing: 'down',
+    });
+    ctx.restore();
   }
 
   /**

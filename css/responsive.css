@@ -68,4 +68,22 @@
     font-size: 9px;
     padding: 10px 12px;
   }
+
+  .dialogue-panel {
+    padding: 14px;
+  }
+
+  .dialogue-layout {
+    gap: 12px;
+  }
+
+  .dialogue-portrait-frame {
+    flex: 0 0 76px;
+    width: 76px;
+    height: 76px;
+  }
+
+  .dialogue-text {
+    font-size: 19px;
+  }
 }

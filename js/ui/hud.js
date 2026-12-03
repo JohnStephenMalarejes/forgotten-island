@@ -6,8 +6,9 @@ import { renderCodeBlockHtml, renderCodeIntoElement } from './code-formatter.js'
 import { soundManager } from '../audio/SoundManager.js';
 
 export class HudUI {
-  constructor(callbacks) {
+  constructor(callbacks, spriteSystem = null) {
     this.cb = callbacks;
+    this.spriteSystem = spriteSystem;
 
     this.hudEl = document.getElementById('game-hud');
     this.elName = document.getElementById('hud-player-name');
@@ -22,6 +23,9 @@ export class HudUI {
 
     // Dialogue elements
     this.dialogueBox = document.getElementById('dialogue-box');
+    this.elPortraitFrame = document.getElementById('dialogue-portrait-frame');
+    this.elPortraitCanvas = document.getElementById('dialogue-portrait-canvas');
+    this.portraitCtx = this.elPortraitCanvas?.getContext('2d') || null;
     this.elSpeaker = document.getElementById('dialogue-speaker');
     this.elTag = document.getElementById('dialogue-tag');
     this.elText = document.getElementById('dialogue-text');
@@ -40,6 +44,9 @@ export class HudUI {
     this.dialogueQueue = [];
     this.dialogueIndex = 0;
     this.onDialogueDone = null;
+    this.dialogueDefaultPortrait = null;
+    this.activePortraitKey = null;
+    this._lastPortraitTime = 0;
 
     this._bindEvents();
   }
@@ -77,6 +84,10 @@ export class HudUI {
   hide() {
     this.hudEl?.classList.add('hidden');
     this.elInteractPrompt?.classList.add('hidden');
+    this.dialogueBox?.classList.add('hidden');
+    this.elPortraitFrame?.classList.add('hidden');
+    this.activePortraitKey = null;
+    this.dialogueDefaultPortrait = null;
   }
 
   update({ player, progression, chapterDef, objectiveText, nearbyObject }) {
@@ -110,7 +121,7 @@ export class HudUI {
   }
 
   // Dialogue & Lesson Modal
-  openDialogue(pages, onDone) {
+  openDialogue(pages, onDone, options = {}) {
     if (!pages || pages.length === 0) {
       onDone?.();
       return;
@@ -118,6 +129,8 @@ export class HudUI {
     this.dialogueQueue = pages;
     this.dialogueIndex = 0;
     this.onDialogueDone = onDone;
+    this.dialogueDefaultPortrait = options.defaultPortrait || null;
+    this.activePortraitKey = null;
     soundManager.play('ui_menu_open');
     this.dialogueBox?.classList.remove('hidden');
     this._renderCurrentDialogue();
@@ -133,9 +146,58 @@ export class HudUI {
 
     renderCodeIntoElement(this.elCode, page.code);
 
+    const portraitKey =
+      page.portrait !== undefined ? page.portrait : this.dialogueDefaultPortrait;
+
+    if (portraitKey && this.elPortraitFrame) {
+      const changed = portraitKey !== this.activePortraitKey;
+      this.activePortraitKey = portraitKey;
+
+      const meta = this.spriteSystem?.getPortraitMeta(portraitKey);
+      if (meta) {
+        this.elPortraitFrame.style.setProperty('--portrait-accent', meta.accent);
+        this.elPortraitFrame.style.background = meta.bg;
+      }
+
+      if (changed) {
+        this.elPortraitFrame.classList.remove('hidden');
+        this.elPortraitFrame.style.animation = 'none';
+        void this.elPortraitFrame.offsetWidth;
+        this.elPortraitFrame.style.animation = '';
+      } else {
+        this.elPortraitFrame.classList.remove('hidden');
+      }
+
+      this.renderDialoguePortrait(this._lastPortraitTime);
+    } else {
+      this.activePortraitKey = null;
+      this.elPortraitFrame?.classList.add('hidden');
+    }
+
     this.elPage.textContent = `${this.dialogueIndex + 1} / ${this.dialogueQueue.length}`;
     this.btnDialogueNext.textContent =
       this.dialogueIndex === this.dialogueQueue.length - 1 ? 'CLOSE [SPACE]' : 'NEXT [SPACE]';
+  }
+
+  renderDialoguePortrait(elapsedTime = 0) {
+    this._lastPortraitTime = elapsedTime;
+    if (
+      !this.activePortraitKey ||
+      !this.spriteSystem ||
+      !this.portraitCtx ||
+      !this.elPortraitCanvas ||
+      this.dialogueBox?.classList.contains('hidden')
+    ) {
+      return;
+    }
+
+    this.spriteSystem.drawPortrait(
+      this.portraitCtx,
+      this.activePortraitKey,
+      elapsedTime,
+      this.elPortraitCanvas.width,
+      this.elPortraitCanvas.height
+    );
   }
 
   advanceDialogue() {
@@ -145,6 +207,9 @@ export class HudUI {
     if (this.dialogueIndex >= this.dialogueQueue.length) {
       soundManager.play('ui_menu_close');
       this.dialogueBox.classList.add('hidden');
+      this.elPortraitFrame?.classList.add('hidden');
+      this.activePortraitKey = null;
+      this.dialogueDefaultPortrait = null;
       const done = this.onDialogueDone;
       this.onDialogueDone = null;
       done?.();

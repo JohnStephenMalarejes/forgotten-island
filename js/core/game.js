@@ -57,13 +57,16 @@ class ForgottenForestGame {
       onSettingsChanged: (s) => this.applySettings(s),
     });
 
-    this.hudUI = new HudUI({
-      onPause: () => this.pauseGame(),
-      onOpenCodex: () => this.openCodex(),
-      onNextChapter: () => this.launchNextChapter(),
-      onReturnToMenu: () => this.returnToMainMenu(),
-      onRetry: () => this.retryCurrentChapter(),
-    });
+    this.hudUI = new HudUI(
+      {
+        onPause: () => this.pauseGame(),
+        onOpenCodex: () => this.openCodex(),
+        onNextChapter: () => this.launchNextChapter(),
+        onReturnToMenu: () => this.returnToMainMenu(),
+        onRetry: () => this.retryCurrentChapter(),
+      },
+      this.spriteSystem
+    );
 
     this.chapterSelectUI = new ChapterSelectUI({
       onSelectChapter: (num) => this.startChapter(num),
@@ -373,11 +376,17 @@ class ForgottenForestGame {
     }
 
     if (outcome.dialogue?.length) {
+      const defaultPortrait =
+        obj.type === 'npc' ? obj.portrait || obj.spriteKey || 'guide_lira' : null;
       this.engine.setState(STATES.DIALOGUE);
-      this.hudUI.openDialogue(outcome.dialogue, () => {
-        this.engine.setState(STATES.EXPLORING);
-        this._syncHud();
-      });
+      this.hudUI.openDialogue(
+        outcome.dialogue,
+        () => {
+          this.engine.setState(STATES.EXPLORING);
+          this._syncHud();
+        },
+        { defaultPortrait }
+      );
     } else {
       this._syncHud();
     }
@@ -390,10 +399,14 @@ class ForgottenForestGame {
 
     if (enemy.introDialogue?.length) {
       this.engine.setState(STATES.DIALOGUE);
-      this.hudUI.openDialogue(enemy.introDialogue, () => {
-        this.engine.setState(STATES.BATTLE);
-        this.battleSystem.startBattle(this.activeChapterNumber, this.player, enemy);
-      });
+      this.hudUI.openDialogue(
+        enemy.introDialogue,
+        () => {
+          this.engine.setState(STATES.BATTLE);
+          this.battleSystem.startBattle(this.activeChapterNumber, this.player, enemy);
+        },
+        { defaultPortrait: enemy.spriteKey || null }
+      );
       return;
     }
 
@@ -516,6 +529,8 @@ class ForgottenForestGame {
 
     if (state === STATES.BATTLE) {
       this.battleUI.renderStageSprites(elapsedTime);
+    } else if (state === STATES.DIALOGUE) {
+      this.hudUI.renderDialoguePortrait(elapsedTime);
     }
   }
 

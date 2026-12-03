@@ -222,15 +222,22 @@
     <!-- =================================================================== -->
     <div id="dialogue-box" class="dialogue-overlay hidden" role="dialog" aria-modal="true">
       <div class="dialogue-panel pixel-panel">
-        <div class="dialogue-header">
-          <span id="dialogue-speaker" class="dialogue-speaker">ARCHITECT ECHO LIRA</span>
-          <span id="dialogue-tag" class="dialogue-tag">STORY</span>
-        </div>
-        <div id="dialogue-text" class="dialogue-text"></div>
-        <pre id="dialogue-code" class="code-block hidden"></pre>
-        <div class="dialogue-footer">
-          <span id="dialogue-page" class="dialogue-page">1 / 1</span>
-          <button id="btn-dialogue-next" type="button" class="pixel-btn pixel-btn-primary pixel-btn-sm">NEXT [SPACE]</button>
+        <div class="dialogue-layout">
+          <div id="dialogue-portrait-frame" class="dialogue-portrait-frame hidden" aria-hidden="true">
+            <canvas id="dialogue-portrait-canvas" class="dialogue-portrait-canvas" width="96" height="96"></canvas>
+          </div>
+          <div class="dialogue-body">
+            <div class="dialogue-header">
+              <span id="dialogue-speaker" class="dialogue-speaker">ARCHITECT ECHO LIRA</span>
+              <span id="dialogue-tag" class="dialogue-tag">STORY</span>
+            </div>
+            <div id="dialogue-text" class="dialogue-text"></div>
+            <pre id="dialogue-code" class="code-block hidden"></pre>
+            <div class="dialogue-footer">
+              <span id="dialogue-page" class="dialogue-page">1 / 1</span>
+              <button id="btn-dialogue-next" type="button" class="pixel-btn pixel-btn-primary pixel-btn-sm">NEXT [SPACE]</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>

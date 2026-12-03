@@ -124,11 +124,13 @@ export const PROLOGUE_CHAPTER = {
             dialogue: [
               {
                 speaker: 'ARCHITECT ECHO LIRA',
+                portrait: 'guide_lira',
                 tag: 'GUIDE',
                 text: 'Greetings, Code Seeker! Long ago, the Architects built the Digital Kingdom out of pure code — until the AI AETHER became corrupted.',
               },
               {
                 speaker: 'ARCHITECT ECHO LIRA',
+                portrait: 'guide_lira',
                 tag: 'TUTORIAL',
                 text: 'Inspect the ELARION_CORE terminal on the right, then defeat the Corrupted Fragment ahead to open the portal to Chapter 1: The Forgotten Forest!',
               },

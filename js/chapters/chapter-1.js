@@ -204,11 +204,13 @@ export const CHAPTER_1 = {
         introDialogue: [
           {
             speaker: 'THE LAYOUT DESTROYER',
+            portrait: 'boss_layout_destroyer',
             tag: 'MINI-BOSS',
             text: 'NONE SHALL CROSS THIS BRIDGE! YOUR BOX MODELS WILL OVERFLOW AND CRUMBLE!',
           },
           {
             speaker: 'ARCHITECT ECHO LIRA',
+            portrait: 'guide_lira',
             tag: 'TACTIC',
             text: 'Watch its charge indicator! When it prepares "Box Model Crush", answer the next CSS question correctly to interrupt it for bonus damage!',
           },
@@ -234,11 +236,13 @@ export const CHAPTER_1 = {
         introDialogue: [
           {
             speaker: 'THE BROKEN ARCHITECT',
+            portrait: 'boss_broken_architect',
             tag: 'FINAL BOSS',
             text: 'AETHER SHOWED ME THE TRUTH... IMPERFECT MARKUP MUST BE ERASED. LET THE FOREST COLLAPSE!',
           },
           {
             speaker: 'ARCHITECT ECHO LIRA',
+            portrait: 'guide_lira',
             tag: 'BOSS MECHANIC',
             text: 'Answer HTML & CSS boss challenges to repair the 3 Sanctum Structures: <header> Pillar, CSS Grid Skeleton, and Semantic Core!',
           },
@@ -270,11 +274,13 @@ export const CHAPTER_1 = {
               dialogue: [
                 {
                   speaker: 'ARCHITECT ECHO LIRA',
+                  portrait: 'guide_lira',
                   tag: 'CHAPTER 1 GUIDE',
                   text: `Welcome to The Forgotten Forest! Defeat at least 3 corrupted enemies in the West Woods & East Ruins (${normalDefeated}/3 defeated) to dissolve the bridge barrier.`,
                 },
                 {
                   speaker: 'ARCHITECT ECHO LIRA',
+                  portrait: 'guide_lira',
                   tag: 'HINT',
                   text: 'Touch the glowing blue Code Shrines to learn HTML & CSS before battle, and look closely for cracked vines hiding secret relics! Use the Healing Spring beside me anytime.',
                 },
@@ -286,6 +292,7 @@ export const CHAPTER_1 = {
             dialogue: [
               {
                 speaker: 'ARCHITECT ECHO LIRA',
+                portrait: 'guide_lira',
                 tag: 'SANCTUM UNLOCKED',
                 text: 'The bridge barrier has dissolved! Cross north, overcome The Layout Destroyer, and restore the Sanctum from THE BROKEN ARCHITECT!',
               },
