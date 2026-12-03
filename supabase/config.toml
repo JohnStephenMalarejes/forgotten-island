@@ -1,0 +1,9 @@
+project_id = "the-forgotten-forest"
+
+[functions.validate-answer]
+verify_jwt = true
+entrypoint = "./functions/validate-answer/index.js"
+
+[functions.complete-chapter]
+verify_jwt = true
+entrypoint = "./functions/complete-chapter/index.js"

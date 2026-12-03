@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register — THE FORGOTTEN FOREST</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/menu.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body class="auth-page-body">
+  <main class="auth-shell">
+    <section class="auth-card pixel-panel">
+      <p class="logo-eyebrow">ELARION_CORE.EXE // NEW SEEKER</p>
+      <h1 class="auth-title">CREATE ACCOUNT</h1>
+      <p class="auth-subtitle">Register as a Code Seeker to save Memory Cores, XP, and chapter progress.</p>
+
+      <div id="auth-message" class="auth-message hidden" role="status"></div>
+
+      <form id="register-form" class="auth-form">
+        <div class="form-field">
+          <label for="reg-username">SEEKER NAME (3–24 CHARS)</label>
+          <input id="reg-username" name="username" type="text" required minlength="3" maxlength="24" autocomplete="username" placeholder="CodeSeeker01">
+        </div>
+
+        <div class="form-field">
+          <label for="reg-email">EMAIL ADDRESS</label>
+          <input id="reg-email" name="email" type="email" required autocomplete="email" placeholder="seeker@elarion.dev">
+        </div>
+
+        <div class="form-field">
+          <label for="reg-password">PASSWORD (MIN 6 CHARS)</label>
+          <input id="reg-password" name="password" type="password" required minlength="6" autocomplete="new-password" placeholder="••••••••">
+        </div>
+
+        <button id="btn-register-submit" type="submit" class="pixel-btn pixel-btn-primary">AWAKEN SEEKER</button>
+      </form>
+
+      <div class="auth-secondary-actions">
+        <a href="login.html" class="link-btn">Already registered? Login</a>
+      </div>
+
+      <div class="auth-back-row">
+        <a href="index.html" class="pixel-btn pixel-btn-sm">&larr; RETURN TO GAME</a>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/ui/auth.js"></script>
+</body>
+</html>

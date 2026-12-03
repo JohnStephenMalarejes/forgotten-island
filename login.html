@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — THE FORGOTTEN FOREST</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/menu.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body class="auth-page-body">
+  <main class="auth-shell">
+    <section class="auth-card pixel-panel">
+      <p class="logo-eyebrow">ELARION_CORE.EXE // AUTHENTICATION</p>
+      <h1 class="auth-title">SEEKER LOGIN</h1>
+      <p class="auth-subtitle">Connect your Supabase account to continue your adventure across devices.</p>
+
+      <div id="auth-message" class="auth-message hidden" role="status"></div>
+
+      <form id="login-form" class="auth-form">
+        <div class="form-field">
+          <label for="login-email">EMAIL ADDRESS</label>
+          <input id="login-email" name="email" type="email" required autocomplete="email" placeholder="seeker@elarion.dev">
+        </div>
+
+        <div class="form-field">
+          <label for="login-password">PASSWORD</label>
+          <input id="login-password" name="password" type="password" required autocomplete="current-password" placeholder="••••••••">
+        </div>
+
+        <button id="btn-login-submit" type="submit" class="pixel-btn pixel-btn-primary">LOGIN TO KINGDOM</button>
+      </form>
+
+      <div class="auth-secondary-actions">
+        <button id="btn-forgot-password" type="button" class="link-btn">Forgot Password?</button>
+        <a href="register.html" class="link-btn">Create New Seeker Account</a>
+      </div>
+
+      <!-- Inline Forgot Password Form -->
+      <form id="forgot-form" class="auth-form hidden">
+        <div class="credits-divider"></div>
+        <div class="form-field">
+          <label for="reset-email">RESET EMAIL</label>
+          <input id="reset-email" name="resetEmail" type="email" required placeholder="Enter your account email">
+        </div>
+        <button type="submit" class="pixel-btn pixel-btn-accent pixel-btn-sm">SEND RESET LINK</button>
+      </form>
+
+      <div class="auth-back-row">
+        <a href="index.html" class="pixel-btn pixel-btn-sm">&larr; RETURN TO GAME</a>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/ui/auth.js"></script>
+</body>
+</html>

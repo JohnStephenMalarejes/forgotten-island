@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>THE FORGOTTEN FOREST — Educational 2D RPG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/menu.css">
+  <link rel="stylesheet" href="css/game.css">
+  <link rel="stylesheet" href="css/battle.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Persistent Background / Gameplay Canvas -->
+    <canvas id="game-canvas" width="960" height="600" aria-label="The Forgotten Forest game world"></canvas>
+
+    <!-- Notification Toast Stack -->
+    <div id="notification-stack" class="notification-stack" aria-live="polite"></div>
+
+    <!-- =================================================================== -->
+    <!-- MAIN MENU OVERLAY                                                   -->
+    <!-- =================================================================== -->
+    <section id="main-menu-screen" class="screen-overlay active" aria-label="Main Menu">
+      <div class="menu-backdrop-grid"></div>
+      <div class="menu-container pixel-panel">
+        <div class="menu-top-bar">
+          <div id="auth-status-pill" class="status-pill">
+            <span class="status-dot"></span>
+            <span id="auth-status-text">Checking Seeker Link...</span>
+          </div>
+          <div class="auth-actions">
+            <a id="btn-goto-login" href="login.html" class="pixel-btn pixel-btn-sm">Login</a>
+            <a id="btn-goto-register" href="register.html" class="pixel-btn pixel-btn-sm pixel-btn-accent">Register</a>
+            <button id="btn-logout" type="button" class="pixel-btn pixel-btn-sm pixel-btn-danger hidden">Logout</button>
+          </div>
+        </div>
+
+        <header class="game-logo-block">
+          <p class="logo-eyebrow">ELARION_CORE.EXE // DIGITAL KINGDOM CHRONICLES</p>
+          <h1 class="game-title">THE FORGOTTEN FOREST</h1>
+          <p class="game-subtitle">Restore the lost source code. Conquer AETHER's corruption.</p>
+        </header>
+
+        <div id="mode-notice-banner" class="notice-banner hidden"></div>
+
+        <nav class="menu-nav" aria-label="Primary Game Actions">
+          <button id="btn-new-game" type="button" class="pixel-btn pixel-btn-primary">
+            <span class="btn-cursor">&gt;</span> NEW GAME
+          </button>
+          <button id="btn-continue-game" type="button" class="pixel-btn" disabled>
+            <span class="btn-cursor">&gt;</span> CONTINUE
+          </button>
+          <button id="btn-chapter-select" type="button" class="pixel-btn">
+            <span class="btn-cursor">&gt;</span> CHAPTER SELECTION
+          </button>
+          <button id="btn-settings" type="button" class="pixel-btn">
+            <span class="btn-cursor">&gt;</span> SETTINGS
+          </button>
+          <button id="btn-credits" type="button" class="pixel-btn">
+            <span class="btn-cursor">&gt;</span> CREDITS
+          </button>
+        </nav>
+
+        <footer class="menu-footer">
+          <div id="menu-profile-summary" class="profile-summary">
+            <span>SEEKER: <strong id="menu-player-name">Code Seeker</strong></span>
+            <span>LVL: <strong id="menu-player-level">1</strong></span>
+            <span>CORES: <strong id="menu-player-cores">0</strong></span>
+            <span>SCORE: <strong id="menu-player-score">0</strong></span>
+          </div>
+        </footer>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- CHAPTER SELECTION SCREEN                                            -->
+    <!-- =================================================================== -->
+    <section id="chapter-select-screen" class="screen-overlay" aria-label="Chapter Selection">
+      <div class="chapter-select-container pixel-panel">
+        <div class="panel-header">
+          <div>
+            <p class="panel-eyebrow">DIGITAL KINGDOM WORLD MAP</p>
+            <h2 class="panel-title">CHAPTER SELECTION</h2>
+          </div>
+          <button id="btn-close-chapters" type="button" class="pixel-btn pixel-btn-sm">BACK</button>
+        </div>
+        <div id="chapter-grid" class="chapter-grid"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SETTINGS MODAL                                                      -->
+    <!-- =================================================================== -->
+    <section id="settings-screen" class="screen-overlay" aria-label="Settings">
+      <div class="modal-box pixel-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">SETTINGS</h2>
+          <button id="btn-close-settings" type="button" class="pixel-btn pixel-btn-sm">CLOSE</button>
+        </div>
+
+        <div class="settings-list">
+          <label class="setting-row">
+            <div>
+              <strong>Battle Timer (30s)</strong>
+              <p class="setting-desc">Enable an optional countdown timer during programming battles.</p>
+            </div>
+            <input id="setting-timer" type="checkbox">
+          </label>
+
+          <label class="setting-row">
+            <div>
+              <strong>Mute Sound Effects</strong>
+              <p class="setting-desc">Silence all player, enemy, quiz, and UI sound effects.</p>
+            </div>
+            <input id="setting-sfx-muted" type="checkbox">
+          </label>
+
+          <label class="setting-row">
+            <div>
+              <strong>SFX Volume (<span id="setting-sfx-volume-label">80%</span>)</strong>
+              <p class="setting-desc">Adjust master volume for downloaded RPG sound effects.</p>
+            </div>
+            <input id="setting-sfx-volume" type="range" min="0" max="100" value="80">
+          </label>
+
+          <label class="setting-row">
+            <div>
+              <strong>Show Placeholder Sprite Tags</strong>
+              <p class="setting-desc">Display visual labels on temporary sprites until custom PNGs are added.</p>
+            </div>
+            <input id="setting-placeholder-tags" type="checkbox" checked>
+          </label>
+
+          <div class="setting-row setting-controls-help">
+            <div>
+              <strong>Controls</strong>
+              <p class="setting-desc">Move: WASD / Arrow Keys &bull; Interact: E / Space &bull; Codex: C &bull; Pause: Esc</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- CREDITS MODAL                                                       -->
+    <!-- =================================================================== -->
+    <section id="credits-screen" class="screen-overlay" aria-label="Credits">
+      <div class="modal-box pixel-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">CREDITS &amp; LORE</h2>
+          <button id="btn-close-credits" type="button" class="pixel-btn pixel-btn-sm">CLOSE</button>
+        </div>
+        <div class="credits-content">
+          <p class="credits-lead">THE FORGOTTEN FOREST</p>
+          <p>An educational 2D adventure RPG built with pure HTML5, CSS3, Vanilla ES6+ JavaScript, Canvas API, and Supabase.</p>
+          <div class="credits-divider"></div>
+          <p><strong>Story:</strong> When the guardian AI <em>AETHER</em> fell to corruption, the Architects' source code fractured across the Digital Kingdom. You are <strong>THE CODE SEEKER</strong>, summoned by <code>ELARION_CORE.exe</code> to restore the code — chapter by chapter.</p>
+          <p><strong>Chapters Roadmap:</strong> Prologue (Awakening) &rarr; Ch.1 HTML &amp; CSS &rarr; Ch.2 PHP &amp; Bootstrap &rarr; Ch.3 PHP OOP &rarr; Ch.4 Laravel &rarr; Ch.5 JavaScript &rarr; Ch.6 MySQL &rarr; Final: AETHER's Core.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- IN-GAME HUD                                                         -->
+    <!-- =================================================================== -->
+    <div id="game-hud" class="game-hud hidden">
+      <div class="hud-top">
+        <div class="hud-card hud-player pixel-frame">
+          <div class="hud-player-row">
+            <span id="hud-player-name" class="hud-name">CODE SEEKER</span>
+            <span id="hud-player-level" class="hud-badge">LV 1</span>
+          </div>
+          <div class="hp-bar-wrap">
+            <span class="hp-label">HP</span>
+            <div class="hp-track">
+              <div id="hud-hp-fill" class="hp-fill" style="width: 100%"></div>
+            </div>
+            <span id="hud-hp-text" class="hp-value">100/100</span>
+          </div>
+        </div>
+
+        <div class="hud-card hud-chapter pixel-frame">
+          <div id="hud-chapter-title" class="hud-chapter-name">CH.1: THE FORGOTTEN FOREST</div>
+          <div id="hud-objective" class="hud-objective">OBJ: Speak with Architect Echo Lira</div>
+        </div>
+
+        <div class="hud-card hud-stats pixel-frame">
+          <div class="hud-stat-item">
+            <span class="core-gem"></span>
+            <span>CORES: <strong id="hud-core-count">0</strong></span>
+          </div>
+          <div class="hud-stat-item">
+            <span>SCORE: <strong id="hud-score">0</strong></span>
+          </div>
+          <button id="btn-codex" type="button" class="pixel-btn pixel-btn-xs" title="Code Codex (C)">CODEX</button>
+          <button id="btn-pause" type="button" class="pixel-btn pixel-btn-xs" title="Pause (Esc)">PAUSE</button>
+        </div>
+      </div>
+
+      <div id="interact-prompt" class="interact-prompt hidden">
+        PRESS [E] OR [SPACE] TO INTERACT
+      </div>
+
+      <!-- Mobile / Touch Controls -->
+      <div id="touch-controls" class="touch-controls">
+        <div class="dpad">
+          <button type="button" class="dpad-btn dpad-up" data-dir="up" aria-label="Move Up">&#9650;</button>
+          <button type="button" class="dpad-btn dpad-left" data-dir="left" aria-label="Move Left">&#9664;</button>
+          <button type="button" class="dpad-btn dpad-right" data-dir="right" aria-label="Move Right">&#9654;</button>
+          <button type="button" class="dpad-btn dpad-down" data-dir="down" aria-label="Move Down">&#9660;</button>
+        </div>
+        <button type="button" id="touch-interact" class="pixel-btn pixel-btn-primary touch-action-btn">ACT</button>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- DIALOGUE / LESSON MODAL                                             -->
+    <!-- =================================================================== -->
+    <div id="dialogue-box" class="dialogue-overlay hidden" role="dialog" aria-modal="true">
+      <div class="dialogue-panel pixel-panel">
+        <div class="dialogue-header">
+          <span id="dialogue-speaker" class="dialogue-speaker">ARCHITECT ECHO LIRA</span>
+          <span id="dialogue-tag" class="dialogue-tag">STORY</span>
+        </div>
+        <div id="dialogue-text" class="dialogue-text"></div>
+        <pre id="dialogue-code" class="code-block hidden"></pre>
+        <div class="dialogue-footer">
+          <span id="dialogue-page" class="dialogue-page">1 / 1</span>
+          <button id="btn-dialogue-next" type="button" class="pixel-btn pixel-btn-primary pixel-btn-sm">NEXT [SPACE]</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- CODE CODEX (IN-GAME LESSON REFERENCE)                               -->
+    <!-- =================================================================== -->
+    <section id="codex-screen" class="screen-overlay" aria-label="Code Codex">
+      <div class="modal-box modal-wide pixel-panel">
+        <div class="panel-header">
+          <div>
+            <p class="panel-eyebrow">RECOVERED KNOWLEDGE</p>
+            <h2 class="panel-title">CHAPTER CODEX</h2>
+          </div>
+          <button id="btn-close-codex" type="button" class="pixel-btn pixel-btn-sm">CLOSE</button>
+        </div>
+        <div id="codex-list" class="codex-list"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAUSE OVERLAY                                                       -->
+    <!-- =================================================================== -->
+    <section id="pause-screen" class="screen-overlay" aria-label="Game Paused">
+      <div class="modal-box pixel-panel pause-box">
+        <h2 class="panel-title">GAME PAUSED</h2>
+        <div class="menu-nav">
+          <button id="btn-resume-game" type="button" class="pixel-btn pixel-btn-primary">RESUME</button>
+          <button id="btn-save-now" type="button" class="pixel-btn">SAVE PROGRESS</button>
+          <button id="btn-pause-settings" type="button" class="pixel-btn">SETTINGS</button>
+          <button id="btn-return-menu" type="button" class="pixel-btn pixel-btn-danger">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- QUIZ & BOSS BATTLE UI                                               -->
+    <!-- =================================================================== -->
+    <section id="battle-screen" class="battle-overlay hidden" aria-label="Programming Battle">
+      <div id="battle-container" class="battle-container pixel-panel">
+        <!-- Top Arena Visual Stage -->
+        <div class="battle-stage">
+          <div class="battle-hud-strip">
+            <div class="battle-combatant battle-player-side">
+              <div class="combatant-meta">
+                <span id="battle-player-name" class="combatant-name">CODE SEEKER</span>
+                <span id="battle-streak-badge" class="streak-badge hidden">STREAK x2</span>
+              </div>
+              <div class="hp-track hp-track-lg">
+                <div id="battle-player-hp-fill" class="hp-fill" style="width: 100%"></div>
+              </div>
+              <div id="battle-player-hp-text" class="combatant-hp">100 / 100 HP</div>
+            </div>
+
+            <div class="battle-center-fx">
+              <div id="battle-timer-box" class="battle-timer hidden">30s</div>
+              <div id="battle-vs-badge" class="vs-badge">CODE DUEL</div>
+              <div id="battle-boss-mechanic" class="boss-mechanic-banner hidden"></div>
+              <div id="battle-floating-fx" class="floating-fx"></div>
+            </div>
+
+            <div class="battle-combatant battle-enemy-side">
+              <div class="combatant-meta">
+                <span id="battle-enemy-name" class="combatant-name enemy-name">MISSING TAG</span>
+                <span id="battle-enemy-type" class="enemy-type-badge">ENEMY</span>
+              </div>
+              <div class="hp-track hp-track-lg">
+                <div id="battle-enemy-hp-fill" class="hp-fill hp-fill-enemy" style="width: 100%"></div>
+              </div>
+              <div id="battle-enemy-hp-text" class="combatant-hp">60 / 60 HP</div>
+            </div>
+          </div>
+
+          <div class="battle-arena-wrap">
+            <canvas id="battle-arena-canvas" width="880" height="230" class="battle-arena-canvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Boss Structural Restoration Bar (Visible during Final Boss) -->
+        <div id="boss-structure-bar" class="boss-structure-bar hidden">
+          <span class="structure-label">SANCTUM RESTORATION:</span>
+          <div class="structure-nodes">
+            <span class="structure-node" data-phase="1">1. &lt;HEADER&gt;</span>
+            <span class="structure-node" data-phase="2">2. CSS GRID</span>
+            <span class="structure-node" data-phase="3">3. SEMANTIC CORE</span>
+          </div>
+        </div>
+
+        <!-- Question Panel -->
+        <div class="battle-question-box">
+          <div class="question-meta-row">
+            <span id="question-type-badge" class="q-badge q-type">MULTIPLE CHOICE</span>
+            <span id="question-topic-badge" class="q-badge q-topic">HTML STRUCTURE</span>
+            <span id="question-difficulty-badge" class="q-badge q-diff">EASY (20 DMG)</span>
+            <span id="battle-accuracy-live" class="q-accuracy">ACC: 100%</span>
+          </div>
+
+          <p id="question-text" class="question-text"></p>
+          <pre id="question-code" class="code-block hidden"></pre>
+
+          <div id="answer-choices" class="answer-choices"></div>
+
+          <!-- Feedback / Explanation Panel -->
+          <div id="battle-feedback" class="battle-feedback hidden">
+            <div id="feedback-title" class="feedback-title"></div>
+            <p id="feedback-explanation" class="feedback-explanation"></p>
+          </div>
+
+          <div class="battle-actions">
+            <button id="btn-submit-answer" type="button" class="pixel-btn pixel-btn-primary" disabled>EXECUTE CODE</button>
+            <button id="btn-next-turn" type="button" class="pixel-btn pixel-btn-accent hidden">CONTINUE</button>
+            <button id="btn-flee-battle" type="button" class="pixel-btn pixel-btn-sm">RETREAT</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- CHAPTER COMPLETION SCREEN                                           -->
+    <!-- =================================================================== -->
+    <section id="chapter-complete-screen" class="screen-overlay" aria-label="Chapter Completed">
+      <div class="modal-box modal-wide pixel-panel complete-box">
+        <p class="panel-eyebrow">SECTOR RESTORED</p>
+        <h2 id="complete-title" class="complete-title">CHAPTER 1 COMPLETED!</h2>
+        <p id="complete-subtitle" class="complete-subtitle">The Forgotten Forest shines with restored HTML &amp; CSS.</p>
+
+        <div class="complete-reward-card">
+          <span class="core-gem core-gem-lg"></span>
+          <div>
+            <p class="reward-label">CHAPTER REWARD ACQUIRED</p>
+            <strong id="complete-reward-name" class="reward-name">HTML &amp; CSS Memory Core</strong>
+          </div>
+        </div>
+
+        <div class="complete-stats-grid">
+          <div class="stat-tile">
+            <span class="stat-label">TOTAL SCORE</span>
+            <strong id="complete-score" class="stat-val">0</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">CORRECT</span>
+            <strong id="complete-correct" class="stat-val text-emerald">0</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">INCORRECT</span>
+            <strong id="complete-incorrect" class="stat-val text-crimson">0</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">ACCURACY</span>
+            <strong id="complete-accuracy" class="stat-val text-cyan">0%</strong>
+          </div>
+        </div>
+
+        <div class="complete-actions">
+          <button id="btn-next-chapter" type="button" class="pixel-btn pixel-btn-primary">NEXT CHAPTER</button>
+          <button id="btn-complete-menu" type="button" class="pixel-btn">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- GAME OVER SCREEN                                                    -->
+    <!-- =================================================================== -->
+    <section id="game-over-screen" class="screen-overlay" aria-label="Defeated">
+      <div class="modal-box pixel-panel complete-box">
+        <p class="panel-eyebrow text-crimson">SIGNAL LOST</p>
+        <h2 class="complete-title text-crimson">CODE CORRUPTED</h2>
+        <p class="complete-subtitle">Your HP dropped to zero, but the Architects' backup core remains intact.</p>
+        <div class="complete-actions">
+          <button id="btn-retry-chapter" type="button" class="pixel-btn pixel-btn-primary">RETRY AT CHECKPOINT</button>
+          <button id="btn-gameover-menu" type="button" class="pixel-btn">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="js/core/game.js"></script>
+</body>
+</html>
