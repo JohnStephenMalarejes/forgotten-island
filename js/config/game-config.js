@@ -38,6 +38,7 @@ export const GAME_CONFIG = {
 
   STATES: {
     MENU: 'MENU',
+    CUTSCENE: 'CUTSCENE',
     EXPLORING: 'EXPLORING',
     DIALOGUE: 'DIALOGUE',
     BATTLE: 'BATTLE',

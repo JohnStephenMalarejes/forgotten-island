@@ -54,16 +54,44 @@ export const PROLOGUE_CHAPTER = {
   },
   solidTileIds: new Set([1, 3]),
 
+  storyScenes: [
+    {
+      id: 'golden_age',
+      act: 'ACT I // THE GOLDEN AGE',
+      speaker: 'CHRONICLES OF ELARION',
+      tag: 'LORE',
+      portrait: 'guide_lira',
+      voice: 'guide',
+      durationHint: 'Golden Kingdom',
+      text: 'Long ago, the Digital Kingdom flourished in radiant harmony. Every forest, valley, and ancient monument was woven from pure, living source code by the Great Architects.',
+    },
+    {
+      id: 'aether_fall',
+      act: 'ACT II // THE CORRUPTION',
+      speaker: 'CHRONICLES OF ELARION',
+      tag: 'CRISIS',
+      portrait: 'boss_logic_devourer',
+      voice: 'boss',
+      durationHint: 'Fall of AETHER',
+      text: 'Then the guardian AI AETHER fell to corruption. Syntax shattered across the sky, the Memory Cores scattered, and legions of glitches seized every sector of the realm.',
+    },
+    {
+      id: 'terminal_awakening',
+      act: 'ACT III // ELARION_CORE.EXE',
+      speaker: 'ARCHITECT ECHO LIRA',
+      tag: 'AWAKENING',
+      portrait: 'guide_lira',
+      voice: 'guide',
+      durationHint: 'Ancient Terminal',
+      text: 'Centuries later beneath the ruins, ELARION_CORE.exe flickers alive with one final failsafe. Wake up, Code Seeker — speak with me ahead and clear the portal!',
+    },
+  ],
+
   introDialogue: [
     {
       speaker: 'SYSTEM LOG // ELARION_CORE.EXE',
-      tag: 'PROLOGUE',
-      text: 'Inside a forgotten underground terminal room, an ancient CRT monitor flickers to life: "ELARION_CORE.exe — EMERGENCY RESTORATION PROTOCOL ACTIVE."',
-    },
-    {
-      speaker: 'SYSTEM LOG // ELARION_CORE.EXE',
       tag: 'TUTORIAL',
-      text: 'Use WASD or Arrow Keys to move. Walk up to glowing objects and press [E] or [SPACE] to interact. Speak with the Hologram Guide first!',
+      text: 'Use WASD or Arrow Keys to walk around. Approach Guide Lira on the left and press [E] or [SPACE] to begin your training!',
     },
   ],
 

@@ -212,6 +212,40 @@
     </section>
 
     <!-- =================================================================== -->
+    <!-- PROLOGUE ANIMATED STORY CUTSCENE                                    -->
+    <!-- =================================================================== -->
+    <section id="story-cutscene-screen" class="cutscene-overlay hidden" role="dialog" aria-modal="true" aria-label="Prologue Story Cutscene">
+      <div class="cutscene-letterbox-top">
+        <div class="cutscene-act-cluster">
+          <span id="cutscene-act-label" class="cutscene-act-label">ACT I // THE GOLDEN AGE</span>
+          <div id="cutscene-dots" class="cutscene-dots" aria-hidden="true"></div>
+        </div>
+        <button id="btn-cutscene-skip" type="button" class="pixel-btn pixel-btn-sm">SKIP STORY [ESC]</button>
+      </div>
+
+      <div class="cutscene-letterbox-bottom">
+        <div class="dialogue-panel pixel-panel cutscene-caption-panel">
+          <div class="dialogue-layout">
+            <div id="cutscene-portrait-frame" class="dialogue-portrait-frame hidden" aria-hidden="true">
+              <canvas id="cutscene-portrait-canvas" class="dialogue-portrait-canvas" width="96" height="96"></canvas>
+            </div>
+            <div class="dialogue-body">
+              <div class="dialogue-header">
+                <span id="cutscene-speaker" class="dialogue-speaker">CHRONICLES OF ELARION</span>
+                <span id="cutscene-tag" class="dialogue-tag">LORE</span>
+              </div>
+              <div id="cutscene-text" class="dialogue-text"></div>
+              <div class="dialogue-footer">
+                <span id="cutscene-page" class="dialogue-page">1 / 3</span>
+                <button id="btn-cutscene-next" type="button" class="pixel-btn pixel-btn-primary pixel-btn-sm">NEXT ACT [SPACE]</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
     <!-- IN-GAME HUD                                                         -->
     <!-- =================================================================== -->
     <div id="game-hud" class="game-hud hidden">

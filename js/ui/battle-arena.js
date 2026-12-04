@@ -242,9 +242,22 @@ export class BattleArena {
       }
     }
 
-    // Idle breathing bob
-    const playerBob = Math.sin(elapsedTime * 3.2) * 2.5;
-    const enemyBob = Math.sin(elapsedTime * 3.6 + 1.2) * (isBoss ? 4.5 : 3.5);
+    // Grounded fighters keep boots planted on shadow; only spectral/levitating foes hover gently
+    const floatingKeys = new Set([
+      'enemy_missing_tag',
+      'enemy_css_glitch',
+      'enemy_layout_phantom',
+      'enemy_variable_thief',
+      'enemy_loop_creature',
+      'enemy_function_phantom',
+      'enemy_form_corruptor',
+      'boss_broken_architect',
+      'boss_logic_devourer',
+    ]);
+    const isFloatingEnemy = floatingKeys.has(this.enemy.spriteKey);
+    const enemyHover = isFloatingEnemy
+      ? Math.sin(elapsedTime * 3.4 + 1.2) * (isBoss ? 3.5 : 2.5)
+      : 0;
 
     // 3. Draw Player (Code Seeker)
     const playerSize = 114;
@@ -277,7 +290,7 @@ export class BattleArena {
       playerAnim,
       elapsedTime,
       playerX - playerSize / 2,
-      playerY - playerSize + playerBob,
+      playerY - playerSize * 0.94,
       playerSize,
       playerSize,
       { facing: 'right', hideTag: true }
@@ -328,7 +341,7 @@ export class BattleArena {
         enemyAnim,
         elapsedTime,
         enemyX - enemySize / 2,
-        enemyY - enemySize + enemyBob - dissolveLift,
+        enemyY - enemySize * 0.94 + enemyHover - dissolveLift,
         enemySize,
         enemySize,
         { hideTag: true }

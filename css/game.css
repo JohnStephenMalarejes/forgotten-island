@@ -415,3 +415,78 @@
   width: 74px;
   height: 74px;
 }
+
+/* ============================================================================
+   PROLOGUE ANIMATED STORY CUTSCENE OVERLAY
+   ============================================================================ */
+.cutscene-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: auto;
+}
+
+.cutscene-letterbox-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 24px 20px;
+  background: linear-gradient(180deg, rgba(4, 8, 15, 0.92) 0%, rgba(4, 8, 15, 0.56) 72%, rgba(4, 8, 15, 0) 100%);
+}
+
+.cutscene-act-cluster {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.cutscene-act-label {
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  color: var(--accent-gold);
+  letter-spacing: 0.08em;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+}
+
+.cutscene-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cutscene-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(148, 163, 184, 0.35);
+  border: 2px solid rgba(148, 163, 184, 0.55);
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.cutscene-dot.done {
+  background: var(--accent-emerald);
+  border-color: #a7f3d0;
+}
+
+.cutscene-dot.active {
+  background: var(--accent-gold);
+  border-color: #fef3c7;
+  transform: scale(1.25);
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.7);
+}
+
+.cutscene-letterbox-bottom {
+  display: flex;
+  justify-content: center;
+  padding: 20px 24px 22px;
+  background: linear-gradient(0deg, rgba(4, 8, 15, 0.94) 0%, rgba(4, 8, 15, 0.55) 75%, rgba(4, 8, 15, 0) 100%);
+}
+
+.cutscene-caption-panel {
+  width: min(880px, 96vw);
+}

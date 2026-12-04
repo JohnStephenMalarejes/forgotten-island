@@ -19,6 +19,7 @@ import { MainMenuUI } from '../ui/main-menu.js';
 import { HudUI } from '../ui/hud.js';
 import { BattleUI } from '../ui/battle-ui.js';
 import { ChapterSelectUI } from '../ui/chapter-select.js';
+import { PrologueCutscene } from '../ui/prologue-cutscene.js';
 import { Notifications } from '../ui/notifications.js';
 
 const STATES = GAME_CONFIG.STATES;
@@ -40,6 +41,7 @@ class ForgottenForestGame {
     this.quizSystem = new QuizSystem();
 
     this.battleUI = new BattleUI(this.spriteSystem);
+    this.prologueCutscene = new PrologueCutscene(this.spriteSystem);
     this.currentSettings = this.saveSystem.loadSettings();
     this.battleSystem = new BattleSystem({
       quizSystem: this.quizSystem,
@@ -208,23 +210,35 @@ class ForgottenForestGame {
 
     this.mainMenuUI.hideMainMenu();
     this.mainMenuUI.hidePause();
+    this.prologueCutscene.stop();
     this.hudUI.hideChapterComplete();
     this.hudUI.hideGameOver();
-    this.hudUI.show();
 
-    this._syncHud();
     this.music.setDucked(false);
     this._playRegionMusic(chapterNumber);
 
-    // Show chapter story intro dialogue
-    if (loaded.definition.introDialogue?.length) {
-      this.engine.setState(STATES.DIALOGUE);
-      this.hudUI.openDialogue(loaded.definition.introDialogue, () => {
+    const enterExploreOrIntro = () => {
+      this.hudUI.show();
+      this._syncHud();
+      if (loaded.definition.introDialogue?.length) {
+        this.engine.setState(STATES.DIALOGUE);
+        this.hudUI.openDialogue(loaded.definition.introDialogue, () => {
+          this.engine.setState(STATES.EXPLORING);
+        });
+      } else {
         this.engine.setState(STATES.EXPLORING);
-      });
-    } else {
-      this.engine.setState(STATES.EXPLORING);
+      }
+    };
+
+    // Play animated story cutscene when entering Prologue
+    if (loaded.definition.storyScenes?.length) {
+      this.hudUI.hide();
+      this.engine.setState(STATES.CUTSCENE);
+      this.prologueCutscene.start(loaded.definition.storyScenes, enterExploreOrIntro);
+      return;
     }
+
+    enterExploreOrIntro();
   }
 
   _playRegionMusic(chapterNumber) {
@@ -267,6 +281,7 @@ class ForgottenForestGame {
     this.music.setDucked(false);
     this.music.playTrack('menu');
     this.battleUI.close();
+    this.prologueCutscene.stop();
     this.hudUI.hide();
     this.hudUI.hideChapterComplete();
     this.hudUI.hideGameOver();
@@ -342,6 +357,13 @@ class ForgottenForestGame {
 
       if (nearbyObject && this.input.consumePress('KeyE', 'Space', 'Enter')) {
         this._interactWithObject(nearbyObject);
+      }
+    } else if (state === STATES.CUTSCENE) {
+      this.prologueCutscene.update(dt);
+      if (this.input.consumePress('Escape')) {
+        this.prologueCutscene.skip();
+      } else if (this.input.consumePress('Space', 'Enter', 'KeyE')) {
+        this.prologueCutscene.advance();
       }
     } else if (state === STATES.DIALOGUE) {
       if (this.input.consumePress('Space', 'Enter', 'KeyE')) {
@@ -560,6 +582,11 @@ class ForgottenForestGame {
       return;
     }
 
+    if (state === STATES.CUTSCENE) {
+      this.prologueCutscene.render(ctx, elapsedTime);
+      return;
+    }
+
     this.chapterManager.renderWorld(
       ctx,
       this.camera,
@@ -570,6 +597,13 @@ class ForgottenForestGame {
 
     if (state === STATES.BATTLE) {
       this.battleUI.renderStageSprites(elapsedTime);
+    } else if (state === STATES.CUTSCENE) {
+      this.prologueCutscene.update(dt);
+      if (this.input.consumePress('Escape')) {
+        this.prologueCutscene.skip();
+      } else if (this.input.consumePress('Space', 'Enter', 'KeyE')) {
+        this.prologueCutscene.advance();
+      }
     } else if (state === STATES.DIALOGUE) {
       this.hudUI.renderDialoguePortrait(elapsedTime);
     }
@@ -616,29 +650,46 @@ class ForgottenForestGame {
     this.spriteSystem.drawAnimated(ctx, 'menu_props', 'bird', t, bird2X, h * 0.37 + Math.sin(t * 3.5) * 4, 30, 22, { hideTag: true });
 
     // 3. Scenic Environment Prop Sprites (Kingdom Banner, Corrupted Banner, Forest Toadstools)
-    const bannerH = Math.min(92, Math.max(58, w * 0.072));
+    const drawShadow = (cx, cy, rx, ry) => {
+      ctx.fillStyle = 'rgba(4, 10, 14, 0.42)';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+    };
+
+    const bannerH = Math.min(96, Math.max(60, w * 0.074));
     const bannerW = bannerH * 0.75;
-    this.spriteSystem.drawAnimated(ctx, 'menu_props', 'banner_kingdom', t, w * 0.125, h * 0.65, bannerW, bannerH, { hideTag: true });
-    this.spriteSystem.drawAnimated(ctx, 'menu_props', 'banner_corrupt', t, w * 0.545, h * 0.56, bannerW * 0.8, bannerH * 0.8, { hideTag: true });
+    drawShadow(w * 0.125 + bannerW * 0.42, h * 0.64 + bannerH * 0.94, bannerW * 0.28, 5);
+    this.spriteSystem.drawAnimated(ctx, 'menu_props', 'banner_kingdom', t, w * 0.125, h * 0.64, bannerW, bannerH, { hideTag: true });
+    drawShadow(w * 0.65 + bannerW * 0.41, h * 0.525 + bannerH * 0.78, bannerW * 0.24, 4);
+    this.spriteSystem.drawAnimated(ctx, 'menu_props', 'banner_corrupt', t, w * 0.65, h * 0.525, bannerW * 0.82, bannerH * 0.82, { hideTag: true });
 
     const mushSize = Math.min(44, Math.max(28, w * 0.032));
-    this.spriteSystem.drawAnimated(ctx, 'menu_props', 'mushroom', t, w * 0.23, h * 0.87, mushSize, mushSize, { hideTag: true });
-    this.spriteSystem.drawAnimated(ctx, 'menu_props', 'mushroom', t, w * 0.59, h * 0.76, mushSize * 0.75, mushSize * 0.75, { hideTag: true });
-    this.spriteSystem.drawAnimated(ctx, 'menu_props', 'mushroom', t, w * 0.91, h * 0.89, mushSize * 1.1, mushSize * 1.1, { hideTag: true });
+    drawShadow(w * 0.25 + mushSize * 0.5, h * 0.87 + mushSize * 0.88, mushSize * 0.34, 4);
+    this.spriteSystem.drawAnimated(ctx, 'menu_props', 'mushroom', t, w * 0.25, h * 0.87, mushSize, mushSize, { hideTag: true });
+    drawShadow(w * 0.61 + mushSize * 0.38, h * 0.72 + mushSize * 0.66, mushSize * 0.26, 3);
+    this.spriteSystem.drawAnimated(ctx, 'menu_props', 'mushroom', t, w * 0.61, h * 0.72, mushSize * 0.75, mushSize * 0.75, { hideTag: true });
+    drawShadow(w * 0.72 + mushSize * 0.52, h * 0.85 + mushSize * 0.92, mushSize * 0.36, 4.5);
+    this.spriteSystem.drawAnimated(ctx, 'menu_props', 'mushroom', t, w * 0.72, h * 0.85, mushSize * 1.05, mushSize * 1.05, { hideTag: true });
 
     // 4. Live Animated In-Game Character & Object Sprites on Both Sides of the River
     const leftBaseY = h * 0.79;
     const shrineSize = Math.min(92, Math.max(60, w * 0.078));
+    drawShadow(w * 0.075 + shrineSize * 0.5, leftBaseY + shrineSize * 0.15, shrineSize * 0.34, 7);
     this.spriteSystem.drawAnimated(ctx, 'ui_code_shrine', 'activated', t, w * 0.075, leftBaseY - shrineSize * 0.8, shrineSize, shrineSize, { hideTag: true });
 
     const heroSize = Math.min(104, Math.max(68, w * 0.088));
+    drawShadow(w * 0.235 + heroSize * 0.47, leftBaseY - 4, heroSize * 0.26, 6);
     this.spriteSystem.drawAnimated(ctx, 'guide_lira', 'idle', t, w * 0.235, leftBaseY - heroSize * 0.94, heroSize * 0.94, heroSize * 0.94, { hideTag: true });
+    drawShadow(w * 0.17 + heroSize * 0.5, leftBaseY + heroSize * 0.14, heroSize * 0.27, 6);
     this.spriteSystem.drawAnimated(ctx, 'player', 'idle_right', t, w * 0.17, leftBaseY - heroSize * 0.8, heroSize, heroSize, { facing: 'right', hideTag: true });
 
-    const foeSize = Math.min(72, Math.max(46, w * 0.058));
-    const foeY = h * 0.66;
-    this.spriteSystem.drawAnimated(ctx, 'enemy_missing_tag', 'idle', t, w * 0.495, foeY - foeSize * 0.45, foeSize, foeSize, { hideTag: true });
-    this.spriteSystem.drawAnimated(ctx, 'enemy_variable_thief', 'idle', t + 0.4, w * 0.565, foeY - foeSize * 0.36, foeSize, foeSize, { hideTag: true });
+    const foeSize = Math.min(76, Math.max(48, w * 0.062));
+    const foeY = h * 0.625;
+    drawShadow(w * 0.59 + foeSize * 0.5, foeY + foeSize * 0.50, foeSize * 0.30, 5);
+    this.spriteSystem.drawAnimated(ctx, 'enemy_missing_tag', 'idle', t, w * 0.59, foeY - foeSize * 0.45, foeSize, foeSize, { hideTag: true });
+    drawShadow(w * 0.66 + foeSize * 0.5, foeY + foeSize * 0.60, foeSize * 0.30, 5);
+    this.spriteSystem.drawAnimated(ctx, 'enemy_variable_thief', 'idle', t + 0.4, w * 0.66, foeY - foeSize * 0.34, foeSize, foeSize, { hideTag: true });
   }
 }
 

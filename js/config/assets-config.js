@@ -154,8 +154,8 @@ export const ASSETS_CONFIG = {
   // Chapter 2: The Dynamic Kingdom (PHP & Bootstrap)
   enemy_variable_thief: {
     path: 'assets/enemies/variable-thief.png',
-    frameWidth: 96,
-    frameHeight: 96,
+    frameWidth: 192,
+    frameHeight: 192,
     placeholderColor: '#818cf8',
     placeholderAccent: '#fbbf24',
     placeholderLabel: '$VAR',
@@ -167,8 +167,8 @@ export const ASSETS_CONFIG = {
 
   enemy_loop_creature: {
     path: 'assets/enemies/loop-creature.png',
-    frameWidth: 96,
-    frameHeight: 96,
+    frameWidth: 192,
+    frameHeight: 192,
     placeholderColor: '#c084fc',
     placeholderAccent: '#38bdf8',
     placeholderLabel: 'LOOP',
@@ -180,8 +180,8 @@ export const ASSETS_CONFIG = {
 
   enemy_function_phantom: {
     path: 'assets/enemies/function-phantom.png',
-    frameWidth: 96,
-    frameHeight: 96,
+    frameWidth: 192,
+    frameHeight: 192,
     placeholderColor: '#38bdf8',
     placeholderAccent: '#c084fc',
     placeholderLabel: 'fn()',
@@ -193,8 +193,8 @@ export const ASSETS_CONFIG = {
 
   enemy_form_corruptor: {
     path: 'assets/enemies/form-corruptor.png',
-    frameWidth: 96,
-    frameHeight: 96,
+    frameWidth: 192,
+    frameHeight: 192,
     placeholderColor: '#e879f9',
     placeholderAccent: '#fb923c',
     placeholderLabel: 'POST!',
@@ -206,16 +206,16 @@ export const ASSETS_CONFIG = {
 
   boss_infinite_loop: {
     path: 'assets/bosses/infinite-loop.png',
-    frameWidth: 128,
-    frameHeight: 128,
+    frameWidth: 256,
+    frameHeight: 256,
     placeholderColor: '#a855f7',
     placeholderAccent: '#38bdf8',
     placeholderLabel: 'INF-LOOP',
     portrait: {
-      sx: 36,
-      sy: 10,
-      sw: 56,
-      sh: 56,
+      sx: 90,
+      sy: 20,
+      sw: 76,
+      sh: 76,
       accent: '#c084fc',
       bg: 'radial-gradient(circle at 50% 35%, #3b1763 0%, #110820 78%)',
       pixelated: false,
@@ -228,16 +228,16 @@ export const ASSETS_CONFIG = {
 
   boss_logic_devourer: {
     path: 'assets/bosses/logic-devourer.png',
-    frameWidth: 160,
-    frameHeight: 160,
+    frameWidth: 320,
+    frameHeight: 320,
     placeholderColor: '#c026d3',
     placeholderAccent: '#fbbf24',
     placeholderLabel: 'DEVOURER',
     portrait: {
-      sx: 46,
-      sy: 6,
-      sw: 68,
-      sh: 68,
+      sx: 108,
+      sy: 26,
+      sw: 96,
+      sh: 96,
       accent: '#e879f9',
       bg: 'radial-gradient(circle at 50% 35%, #4a1259 0%, #13061c 78%)',
       pixelated: false,
@@ -256,49 +256,49 @@ export const ASSETS_CONFIG = {
 
   tileset_valley: {
     path: 'assets/tilesets/dynamic-valley.png',
-    tileSize: 64,
+    tileSize: 128,
     placeholderLabel: 'VALLEY',
   },
 
   menu_backdrop: {
     path: 'assets/maps/menu-backdrop.png',
-    frameWidth: 1280,
-    frameHeight: 720,
+    frameWidth: 1376,
+    frameHeight: 768,
     placeholderLabel: 'MENU BG',
   },
 
   menu_props: {
     path: 'assets/ui/menu-props.png',
-    frameWidth: 160,
-    frameHeight: 128,
+    frameWidth: 320,
+    frameHeight: 256,
     placeholderLabel: 'PROPS',
     animations: {
-      cloud:          { frames: [{ x: 0,   y: 0, w: 160, h: 80  }], fps: 1 },
-      mushroom:       { frames: [{ x: 160, y: 0, w: 64,  h: 64  }], fps: 1 },
-      banner_kingdom: { frames: [{ x: 224, y: 0, w: 96,  h: 128 }], fps: 1 },
-      banner_corrupt: { frames: [{ x: 320, y: 0, w: 96,  h: 128 }], fps: 1 },
-      bird:           { frames: [{ x: 416, y: 0, w: 64,  h: 48  }], fps: 1 },
+      cloud:          { frames: [{ x: 0,   y: 0, w: 320, h: 160 }], fps: 1 },
+      mushroom:       { frames: [{ x: 320, y: 0, w: 128, h: 128 }], fps: 1 },
+      banner_kingdom: { frames: [{ x: 448, y: 0, w: 192, h: 256 }], fps: 1 },
+      banner_corrupt: { frames: [{ x: 640, y: 0, w: 192, h: 256 }], fps: 1 },
+      bird:           { frames: [{ x: 832, y: 0, w: 128, h: 96  }], fps: 1 },
     },
   },
 
   menu_title_plaque: {
     path: 'assets/ui/menu-title-plaque.png',
-    frameWidth: 720,
-    frameHeight: 340,
+    frameWidth: 900,
+    frameHeight: 400,
     placeholderLabel: 'PLAQUE',
   },
 
   menu_signpost_pole: {
     path: 'assets/ui/menu-signpost-pole.png',
-    frameWidth: 80,
-    frameHeight: 520,
+    frameWidth: 180,
+    frameHeight: 780,
     placeholderLabel: 'POST',
   },
 
   menu_sign_plank: {
     path: 'assets/ui/menu-sign-plank.png',
-    frameWidth: 360,
-    frameHeight: 96,
+    frameWidth: 540,
+    frameHeight: 162,
     placeholderLabel: 'SIGN',
   },
 
@@ -341,8 +341,8 @@ export const ASSETS_CONFIG = {
 
   ui_portal: {
     path: 'assets/ui/digital-portal.png',
-    frameWidth: 128,
-    frameHeight: 128,
+    frameWidth: 256,
+    frameHeight: 256,
     placeholderColor: '#34d399',
     placeholderAccent: '#38bdf8',
     placeholderLabel: 'PORTAL',

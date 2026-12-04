@@ -115,9 +115,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  aspect-ratio: 720 / 340;
-  padding: 15% 12% 7%;
+  gap: 5px;
+  aspect-ratio: 900 / 400;
+  padding: 18% 12% 8.5%;
   background: url('../assets/ui/menu-title-plaque.png') center / 100% 100% no-repeat;
   filter: drop-shadow(0 16px 26px rgba(4, 14, 22, 0.5));
   overflow: hidden;
@@ -156,7 +156,7 @@
 
 .title-bottom {
   font-family: var(--font-pixel);
-  font-size: clamp(20px, 3.2vw, 36px);
+  font-size: clamp(19px, 3vw, 34px);
   line-height: 1.15;
   letter-spacing: 0.1em;
   background: linear-gradient(180deg, #fef08a 0%, #6ee7b7 52%, #10b981 100%);
@@ -180,8 +180,8 @@
    ============================================================================ */
 .menu-signpost-stage {
   position: fixed;
-  right: clamp(24px, 7vw, 115px);
-  bottom: clamp(10px, 4vh, 52px);
+  right: clamp(20px, 5vw, 88px);
+  bottom: clamp(8px, 3vh, 36px);
   z-index: 6;
 }
 
@@ -190,8 +190,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 28px 0 38px;
+  gap: 6px;
+  padding: 26px 0 30px;
 }
 
 .signpost-pole {
@@ -199,22 +199,22 @@
   top: 0;
   bottom: -44px;
   left: 50%;
-  width: 68px;
+  width: clamp(78px, 6.8vw, 96px);
   transform: translateX(-50%);
   background: url('../assets/ui/menu-signpost-pole.png') center top / 100% 100% no-repeat;
-  filter: drop-shadow(6px 10px 16px rgba(4, 12, 10, 0.45));
+  filter: drop-shadow(8px 12px 18px rgba(4, 12, 10, 0.48));
   z-index: 0;
 }
 
 .sign-plank {
   position: relative;
   z-index: 1;
-  width: clamp(246px, 24vw, 310px);
+  width: clamp(320px, 31vw, 430px);
   padding: 0;
   border: none;
   background: transparent;
   cursor: pointer;
-  filter: drop-shadow(0 8px 14px rgba(4, 12, 16, 0.4));
+  filter: drop-shadow(0 10px 16px rgba(4, 12, 16, 0.44));
   transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease;
   outline: none;
 }
@@ -224,15 +224,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 14px;
   width: 100%;
-  aspect-ratio: 360 / 96;
-  padding: 0 46px 4px 30px;
+  aspect-ratio: 360 / 108;
+  padding: 0 60px 4px 44px;
   font-family: var(--font-pixel);
-  font-size: clamp(11px, 1.1vw, 13px);
+  font-size: clamp(14px, 1.45vw, 18px);
   letter-spacing: 0.08em;
   color: #fffbeb;
-  text-shadow: 0 2px 0 #231409, 0 0 8px rgba(0, 0, 0, 0.45);
+  text-shadow: 0 3px 0 #231409, 0 0 10px rgba(0, 0, 0, 0.45);
   background-image: url('../assets/ui/menu-sign-plank.png');
   background-repeat: no-repeat;
   background-size: 100% 200%;
@@ -240,19 +240,21 @@
 }
 
 .sign-icon {
-  font-size: 13px;
+  font-size: clamp(18px, 1.9vw, 24px);
+  line-height: 1;
   color: #fde68a;
   transition: transform 0.16s ease;
 }
 
 /* Top sprite row (0 0) = Emerald-accented primary plank */
 .sign-plank-primary .sign-plank-inner {
-  font-size: clamp(12px, 1.2vw, 14px);
+  font-size: clamp(15px, 1.6vw, 20px);
   color: #ecfdf5;
   background-position: 0 0;
 }
 
 .sign-plank-primary .sign-icon {
+  font-size: clamp(20px, 2.1vw, 26px);
   color: #6ee7b7;
 }
 
@@ -348,7 +350,7 @@
 .notice-scenic {
   pointer-events: auto;
   margin-bottom: 0;
-  margin-right: clamp(0px, 28vw, 350px);
+  margin-right: clamp(0px, 36vw, 480px);
   max-width: 520px;
   padding: 8px 14px;
   font-size: 16px;
